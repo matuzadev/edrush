@@ -19,7 +19,8 @@ export async function grantWelcomeBadge(userId: string): Promise<void> {
     : null;
 
   if (!itemId) {
-    throw new Error(`Item de boas-vindas não encontrado: ${WELCOME_BADGE_SLUG}`);
+    console.warn(`[WELCOME] Badge "${WELCOME_BADGE_SLUG}" não encontrado em store_items. Pulando grant.`);
+    return;
   }
 
   const now = new Date().toISOString();
