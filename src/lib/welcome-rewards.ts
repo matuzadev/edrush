@@ -77,7 +77,8 @@ export async function grantFounderBadge(userId: string, email: string): Promise<
     : null;
 
   if (!itemId) {
-    throw new Error('Item de fundador não encontrado: badge-membro-fundador');
+    console.warn('[WELCOME] Badge "badge-membro-fundador" não encontrado em store_items. Pulando grant.');
+    return;
   }
 
   const now = new Date().toISOString();
