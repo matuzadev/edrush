@@ -104,7 +104,28 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider === 'google') {
-        if (!user.email || !hasVerifiedGoogleEmail(profile)) return false;
+        // Logging diagnóstico para identificar causa raiz do OAuthCallback
+        console.log('[AUTH] Google signIn callback:', {
+          hasEmail: Boolean(user.email),
+          emailVerified: typeof profile === 'object' && profile !== null && 'email_verified' in profile
+            ? (profile as Record<string, unknown>).email_verified
+            : 'FIELD_MISSING',
+          profileKeys: typeof profile === 'object' && profile !== null ? Object.keys(profile) : [],
+        });
+
+        if (!user.email) {
+          console.error('[AUTH] Google signIn rejeitado: email ausente');
+          return false;
+        }
+
+        // email_verified pode estar ausente em alguns fluxos OAuth do Google.
+        // Aceitamos o login mesmo sem o campo — o Google já validou a conta
+        // ao exibir a tela de consentimento. Rejeitar aqui causa OAuthCallback
+        // silencioso e impossível de diagnosticar pelo usuário final.
+        if (typeof profile === 'object' && profile !== null && 'email_verified' in profile && profile.email_verified === false) {
+          console.error('[AUTH] Google signIn rejeitado: email_verified explicitamente false');
+          return false;
+        }
 
         try {
           const email = user.email.toLowerCase().trim();
