@@ -126,20 +126,6 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  logger: {
-    error(code, metadata) {
-      // Capturar erros OAuth com detalhes completos para diagnóstico
-      console.error('[AUTH ERROR]', code, JSON.stringify(metadata, null, 2));
-    },
-    warn(code) {
-      console.warn('[AUTH WARN]', code);
-    },
-    debug(code, metadata) {
-      if (process.env.NODE_ENV !== 'production') {
-        console.log('[AUTH DEBUG]', code, metadata);
-      }
-    },
-  },
   events: {
     async signIn(message) {
       console.log('[AUTH EVENT] signIn:', {
