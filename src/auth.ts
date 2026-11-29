@@ -138,17 +138,27 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider === 'google') {
-        // Logging diagnóstico para identificar causa raiz do OAuthCallback
-        console.log('[AUTH] Google signIn callback:', {
+        // Diagnóstico detalhado para identificar causa raiz do OAuthCallback
+        const nextauthSecret = process.env.NEXTAUTH_SECRET;
+        const nextauthUrl = process.env.NEXTAUTH_URL;
+        console.log('[AUTH] Google signIn callback START:', {
           hasEmail: Boolean(user.email),
+          hasAccount: Boolean(account),
+          hasProfile: Boolean(profile),
           emailVerified: typeof profile === 'object' && profile !== null && 'email_verified' in profile
             ? (profile as Record<string, unknown>).email_verified
             : 'FIELD_MISSING',
           profileKeys: typeof profile === 'object' && profile !== null ? Object.keys(profile) : [],
+          nextauthSecretPresent: Boolean(nextauthSecret),
+          nextauthSecretLength: nextauthSecret?.length ?? 0,
+          nextauthSecretIsPlaceholder: nextauthSecret === 'gere-com-openssl-rand-base64-32',
+          nextauthUrl: nextauthUrl || 'AUSENTE',
+          nodeEnv: process.env.NODE_ENV,
+          vercel: Boolean(process.env.VERCEL),
         });
 
         if (!user.email) {
-          console.error('[AUTH] Google signIn rejeitado: email ausente');
+          console.error('[AUTH] Google signIn REJEITADO: email ausente');
           return false;
         }
 
@@ -157,7 +167,7 @@ export const authOptions: NextAuthOptions = {
         // ao exibir a tela de consentimento. Rejeitar aqui causa OAuthCallback
         // silencioso e impossível de diagnosticar pelo usuário final.
         if (typeof profile === 'object' && profile !== null && 'email_verified' in profile && profile.email_verified === false) {
-          console.error('[AUTH] Google signIn rejeitado: email_verified explicitamente false');
+          console.error('[AUTH] Google signIn REJEITADO: email_verified explicitamente false');
           return false;
         }
 
@@ -202,8 +212,17 @@ export const authOptions: NextAuthOptions = {
           await grantFounderBadge(userId, email);
           user.id = userId;
         } catch (error) {
-          // Não logar `user`/`profile` — contém e-mail.
-          console.error('Erro ao criar usuário Google (email mascarado):', maskEmail(user.email), error);
+          // Log detalhado do erro para diagnóstico do OAuthCallback
+          const err = error as Error & { code?: string; cause?: unknown };
+          console.error('[AUTH] Google signIn EXCEPTION:', {
+            email: maskEmail(user.email),
+            errorMessage: err?.message ?? String(error),
+            errorCode: err?.code,
+            errorName: err?.name,
+            errorStack: err?.stack?.split('\n').slice(0, 5).join(' | '),
+            hasCause: Boolean(err?.cause),
+            causeMessage: err?.cause instanceof Error ? err.cause.message : undefined,
+          });
           return false;
         }
       }
