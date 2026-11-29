@@ -94,107 +94,11 @@ export const authOptions: NextAuthOptions = {
     },
   },
   callbacks: {
-    async signIn({ user, account, profile }) {
-      if (account?.provider === 'google') {
-        // Diagnóstico detalhado para identificar causa raiz do OAuthCallback
-        const nextauthSecret = process.env.NEXTAUTH_SECRET;
-        const nextauthUrl = process.env.NEXTAUTH_URL;
-        console.log('[AUTH] Google signIn callback START:', {
-          hasEmail: Boolean(user.email),
-          hasAccount: Boolean(account),
-          hasProfile: Boolean(profile),
-          emailVerified: typeof profile === 'object' && profile !== null && 'email_verified' in profile
-            ? (profile as Record<string, unknown>).email_verified
-            : 'FIELD_MISSING',
-          profileKeys: typeof profile === 'object' && profile !== null ? Object.keys(profile) : [],
-          nextauthSecretPresent: Boolean(nextauthSecret),
-          nextauthSecretLength: nextauthSecret?.length ?? 0,
-          nextauthSecretIsPlaceholder: nextauthSecret === 'gere-com-openssl-rand-base64-32',
-          nextauthUrl: nextauthUrl || 'AUSENTE',
-          nodeEnv: process.env.NODE_ENV,
-          vercel: Boolean(process.env.VERCEL),
-        });
-
-        if (!user.email) {
-          console.error('[AUTH] Google signIn REJEITADO: email ausente');
-          return false;
-        }
-
-        // email_verified pode estar ausente em alguns fluxos OAuth do Google.
-        // Aceitamos o login mesmo sem o campo — o Google já validou a conta
-        // ao exibir a tela de consentimento. Rejeitar aqui causa OAuthCallback
-        // silencioso e impossível de diagnosticar pelo usuário final.
-        if (typeof profile === 'object' && profile !== null && 'email_verified' in profile && profile.email_verified === false) {
-          console.error('[AUTH] Google signIn REJEITADO: email_verified explicitamente false');
-          return false;
-        }
-
-        try {
-          const email = user.email.toLowerCase().trim();
-          const existingUser = await db.query.users.findFirst({
-            where: eq(users.email, email),
-          });
-
-          const userId = existingUser?.id || crypto.randomUUID();
-          if (!existingUser) {
-            const now = new Date().toISOString();
-            await db.insert(users).values({
-              id: userId,
-              email,
-              nome: user.name || '',
-              foto_url: user.image || '',
-              provider: 'google',
-              provider_id: user.id,
-              xp: 50,
-              crystals: 500,
-              criado_em: now,
-              atualizado_em: now,
-            });
-            await grantWelcomeBadge(userId);
-            user.onboardingCompleted = false;
-            user.concursoSlug = null;
-          } else {
-            if (existingUser.provider !== 'google' || existingUser.provider_id !== user.id) {
-              await db
-                .update(users)
-                .set({
-                  provider: 'google',
-                  provider_id: user.id,
-                  atualizado_em: new Date().toISOString(),
-                })
-                .where(eq(users.id, userId));
-            }
-            user.onboardingCompleted = (existingUser.onboarding_completed ?? 0) === 1;
-            user.concursoSlug = existingUser.selected_concurso_slug ?? null;
-          }
-          await grantFounderBadge(userId, email);
-          user.id = userId;
-        } catch (error) {
-          // Log detalhado do erro para diagnóstico do OAuthCallback
-          const err = error as Error & { code?: string; cause?: unknown };
-          console.error('[AUTH] Google signIn EXCEPTION:', {
-            email: maskEmail(user.email),
-            errorMessage: err?.message ?? String(error),
-            errorCode: err?.code,
-            errorName: err?.name,
-            errorStack: err?.stack?.split('\n').slice(0, 5).join(' | '),
-            hasCause: Boolean(err?.cause),
-            causeMessage: err?.cause instanceof Error ? err.cause.message : undefined,
-          });
-          return false;
-        }
-      }
-      return true;
-    },
-    async jwt({ token, user, account, trigger }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
         token.onboardingCompleted = user.onboardingCompleted ?? false;
         token.concursoSlug = user.concursoSlug ?? null;
-      }
-      if (account) {
-        token.provider = account.provider;
-        token.googleEmailVerified = account.provider === 'google';
       }
       // Atualizar token quando session.update() for chamado (pós-onboarding).
       // Guard contra token.id undefined — pode ocorrer em edge cases de
@@ -214,8 +118,6 @@ export const authOptions: NextAuthOptions = {
         // Fallback para string vazia evita que consumidores recebam
         // undefined tipado como string (quebra type safety do augmentation).
         session.user.id = token.id ?? '';
-        session.user.provider = token.provider;
-        session.user.googleEmailVerified = token.googleEmailVerified === true;
         session.user.onboardingCompleted = token.onboardingCompleted ?? false;
         session.user.concursoSlug = token.concursoSlug ?? null;
       }
