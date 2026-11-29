@@ -37,7 +37,7 @@ export function isAdminSession(session: Session | null | undefined): boolean {
 
 /**
  * Confirma identidade autenticada (email/senha) e permissão de admin.
- * Google OAuth foi removido — verificação baseada em sessão válida + email.
+ * Verificação baseada em sessão válida + email na lista ADMIN_EMAILS.
  */
 export async function requireAdmin(
   userId: string | null | undefined,
