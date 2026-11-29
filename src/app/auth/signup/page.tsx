@@ -7,11 +7,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { getGoogleSignInErrorMessage, startGoogleSignIn } from '@/lib/google-sign-in';
 import { Suspense } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, Loader2,
-  BookOpen, BarChart2, Zap, CheckCircle2, AlertCircle, User, Gift
+  Zap, AlertCircle, User
 } from 'lucide-react';
 
 const PERKS = [
@@ -32,19 +31,6 @@ function SignupForm() {
   const [error, setError]             = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-
-  const handleGoogleSignUp = async () => {
-    try {
-      setIsGoogleLoading(true);
-      await startGoogleSignIn(redirect);
-    } catch (err) {
-      console.error('Erro no Google Sign-Up:', err);
-      setError('Não foi possível iniciar o login com Google.');
-    } finally {
-      setIsGoogleLoading(false);
-    }
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -194,34 +180,7 @@ function SignupForm() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="my-6 flex items-center gap-4">
-            <div className="h-px bg-slate-800 flex-1"></div>
-            <span className="text-xs text-slate-500 uppercase">ou</span>
-            <div className="h-px bg-slate-800 flex-1"></div>
           </div>
-
-          {/* Google Button */}
-          <button
-            onClick={handleGoogleSignUp}
-            disabled={isGoogleLoading}
-            className="w-full bg-white hover:bg-slate-100 disabled:bg-slate-900 disabled:text-slate-600 text-slate-900 font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition-all duration-200 border border-slate-200 hover:border-slate-300 active:scale-[0.98]"
-          >
-            {isGoogleLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <>
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.27-.98 2.34-2.09 3.06v2.54h3.39c1.98-1.83 3.13-4.52 3.13-7.61 0-.73-.07-1.44-.2-2.12z"/>
-                  <path fill="#34A853" d="M12.17 22c2.83 0 5.21-.94 6.95-2.56l-3.39-2.54c-.94.63-2.15 1-3.56 1-2.74 0-5.06-1.85-5.89-4.33H2.77v2.62C4.5 19.48 8.12 22 12.17 22z"/>
-                  <path fill="#FBBC05" d="M6.28 13.57a6.34 6.34 0 0 1 0-4.14L2.77 6.81a10.01 10.01 0 0 0 0 9.38l3.51-2.62z"/>
-                  <path fill="#EA4335" d="M12.17 5.9c1.54 0 2.93.53 4.03 1.58l3.01-3.01C17.38 2.7 14.99 1.8 12.17 1.8 8.12 1.8 4.5 4.32 2.77 7.81l3.51 2.62c.83-2.48 3.15-4.33 5.89-4.33z"/>
-                </svg>
-                Continuar com Google
-              </>
-            )}
-          </button>
-        </div>
 
         {/* Footer Links */}
         <p className="text-center text-slate-400 mt-6">
