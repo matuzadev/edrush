@@ -11,7 +11,6 @@ export async function GET() {
     environment: process.env.VERCEL ? 'vercel' : 'local',
     database: 'unknown',
     auth_secret: process.env.NEXTAUTH_SECRET ? 'configured' : 'missing',
-    google_oauth: process.env.GOOGLE_CLIENT_ID ? 'configured' : 'missing',
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev',
   };
 
