@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
+import { authOptions } from '@/auth';
 
 /**
  * Endpoint de diagnóstico temporário para OAuth do Google.
  * ⚠️ REMOVER APÓS RESOLVER O PROBLEMA — expõe configuração sensível.
  *
- * Uso: acesse https://edrush.vercel.app/api/auth/diagnose após o deploy.
+ * Uso: acesse https://edrush.vercel.app/api/diagnose após o deploy.
  * Retorna o estado das variáveis de ambiente e configuração do NextAuth
  * sem expor valores completos (apenas prefixos/sufixos para validação).
  */
@@ -26,10 +27,9 @@ export async function GET() {
   const expectedDomain = 'https://edrush.vercel.app';
   const urlMismatch = nextauthUrl && nextauthUrl !== expectedDomain;
 
-  // Tentar importar authOptions para verificar providers
+  // Verificar se Google Provider está configurado
   let googleProviderConfigured = false;
   try {
-    const { authOptions } = await import('@/auth');
     googleProviderConfigured = authOptions.providers.some(
       (p) => p.id === 'google'
     );
@@ -89,7 +89,7 @@ export async function GET() {
   }
   if (!nextauthSecret) {
     diagnosis.resolution.push(
-      '3. Gere NEXTAUTH_SECRET com: openssl rand -base64 32'
+      '3. Gere NEXTAUTH_SECRET com: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"'
     );
   }
   if (diagnosis.checks.length === 0) {
