@@ -60,6 +60,8 @@ if (!resolvedNextAuthUrl && process.env.NODE_ENV === 'production') {
 }
 
 export const authOptions: NextAuthOptions = {
+  // next-auth v4 não suporta trustHost (apenas v5/Beta). A confiança no host
+  // é garantida via NEXTAUTH_URL explícito + fallback para VERCEL_URL acima.
   debug: process.env.NODE_ENV !== 'production',
   providers: [
     GoogleProvider({
