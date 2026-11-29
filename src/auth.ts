@@ -22,15 +22,6 @@ if (!googleClientId || !googleClientSecret) {
   });
 }
 
-function hasVerifiedGoogleEmail(profile: unknown): boolean {
-  return (
-    typeof profile === 'object' &&
-    profile !== null &&
-    'email_verified' in profile &&
-    profile.email_verified === true
-  );
-}
-
 // Failsafe: detecta NEXTAUTH_SECRET ausente/placeholder. Em vez de travar o
 // build (que roda com NODE_ENV=production), trava apenas em RUNTIME — no
 // primeiro request de auth, via callback abaixo.
@@ -129,15 +120,17 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   events: {
-    async signIn(message) {
+    // next-auth v4 SignInEvent tem shape: { user, account, profile, isNewUser }
+    // NÃO tem campo `success` — isso é da v5/Beta. Usar apenas campos existentes.
+    async signIn({ user, account, isNewUser }) {
       console.log('[AUTH EVENT] signIn:', {
-        provider: message.account?.provider,
-        success: message.success,
-        hasUser: Boolean(message.user),
+        provider: account?.provider,
+        hasUser: Boolean(user),
+        isNewUser: isNewUser ?? false,
       });
     },
-    async session(message) {
-      if (!message.session) {
+    async session({ session }) {
+      if (!session) {
         console.error('[AUTH EVENT] session: sessão vazia após login');
       }
     },
@@ -226,10 +219,13 @@ export const authOptions: NextAuthOptions = {
         token.provider = account.provider;
         token.googleEmailVerified = account.provider === 'google';
       }
-      // Atualizar token quando session.update() for chamado (pós-onboarding)
-      if (trigger === 'update') {
+      // Atualizar token quando session.update() for chamado (pós-onboarding).
+      // Guard contra token.id undefined — pode ocorrer em edge cases de
+      // refresh antes do primeiro signIn completar. Sem guard, eq() recebe
+      // undefined e Drizzle gera query quebrada silenciosamente.
+      if (trigger === 'update' && token.id) {
         const dbUser = await db.query.users.findFirst({
-          where: eq(users.id, token.id as string),
+          where: eq(users.id, token.id),
         });
         token.onboardingCompleted = (dbUser?.onboarding_completed ?? 0) === 1;
         token.concursoSlug = dbUser?.selected_concurso_slug ?? null;
@@ -238,11 +234,13 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
+        // Fallback para string vazia evita que consumidores recebam
+        // undefined tipado como string (quebra type safety do augmentation).
+        session.user.id = token.id ?? '';
         session.user.provider = token.provider;
         session.user.googleEmailVerified = token.googleEmailVerified === true;
-        session.user.onboardingCompleted = token.onboardingCompleted as boolean;
-        session.user.concursoSlug = token.concursoSlug as string | null;
+        session.user.onboardingCompleted = token.onboardingCompleted ?? false;
+        session.user.concursoSlug = token.concursoSlug ?? null;
       }
       return session;
     },
