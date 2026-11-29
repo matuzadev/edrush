@@ -45,17 +45,30 @@ function assertNextAuthSecretSafe(): void {
   }
 }
 
+// Resolver NEXTAUTH_URL de forma robusta na Vercel — o next-auth v4 usa
+// essa variável para montar a redirect_uri enviada ao Google. Se estiver
+// ausente ou errada, o Google rejeita o callback com "URL de retorno não autorizada".
+const resolvedNextAuthUrl =
+  process.env.NEXTAUTH_URL?.trim() ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
+
+if (!resolvedNextAuthUrl && process.env.NODE_ENV === 'production') {
+  console.error(
+    '[AUTH] NEXTAUTH_URL e VERCEL_URL ausentes — OAuth vai falhar. ' +
+      'Defina NEXTAUTH_URL=https://edrush.vercel.app na Vercel.',
+  );
+}
+
 export const authOptions: NextAuthOptions = {
-  // Forçar confiança no host da Vercel — sem isso, next-auth v4 rejeita
-  // callbacks quando o header X-Forwarded-Host não bate com NEXTAUTH_URL.
-  trustHost: true,
   debug: process.env.NODE_ENV !== 'production',
   providers: [
     GoogleProvider({
       clientId: googleClientId,
       clientSecret: googleClientSecret,
       allowDangerousEmailAccountLinking: true,
-      // Normalizar authorization params para evitar mismatch de redirect_uri
+      // Forçar parâmetros de autorização sem sobrescrever redirect_uri —
+      // o next-auth v4 monta a redirect_uri internamente e passar ela
+      // manualmente nos params causa mismatch no token exchange.
       authorization: {
         params: {
           prompt: 'consent',
