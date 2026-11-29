@@ -26,8 +26,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Cadastro e acesso:</strong> nome, e-mail, nome de usuário e senha armazenada
-            como hash. Se você escolher o login Google, recebemos os dados básicos de perfil
-            autorizados por você, como nome, e-mail e, quando fornecida, foto.
+            como hash.
           </li>
           <li>
             <strong>Perfil:</strong> informações que você decide fornecer, como data de
@@ -90,7 +89,7 @@ export default function PrivacyPage() {
         <p>
           Não vendemos seus dados pessoais. O acesso pode ser realizado por fornecedores que
           viabilizam o serviço, de acordo com suas funções: hospedagem e entrega do site
-          (Vercel), banco de dados (Turso/libSQL), autenticação Google se escolhida por você e
+          (Vercel), banco de dados (Turso/libSQL) e
           armazenamento de arquivos enviados (Vercel Blob). Dados também podem ser fornecidos
           quando necessário para cumprir a lei, atender uma ordem válida ou proteger direitos e
           a segurança da plataforma e de seus usuários.

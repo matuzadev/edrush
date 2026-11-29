@@ -1,6 +1,6 @@
 // Admin authorization helper.
 //
-// Admins precisam ter uma sessão Google com e-mail verificado. A autorização
+// Admins são identificados por email na lista ADMIN_EMAILS. A autorização
 // pode vir de `ADMIN_EMAILS` ou da coluna `users.is_admin`.
 //
 //

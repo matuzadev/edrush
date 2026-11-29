@@ -32,10 +32,10 @@ export const users = sqliteTable(
   {
     id: text('id').primaryKey(),
     email: text('email').notNull().unique(),
-    senha_hash: text('senha_hash'), // null se usar OAuth
+    senha_hash: text('senha_hash'), // hash bcrypt da senha do usuário
     nome: text('nome'),
     foto_url: text('foto_url'),
-    provider: text('provider').default('email'), // email, google
+    provider: text('provider').default('email'), // método de autenticação
     provider_id: text('provider_id'), // ID do Google, etc
     uf_id: integer('uf_id').references(() => ufs.id),
     cidade_id: integer('cidade_id').references(() => cidades.id),
