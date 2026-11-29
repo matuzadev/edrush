@@ -2,41 +2,36 @@ import NextAuth from 'next-auth';
 import { authOptions } from '@/auth';
 import type { NextRequest } from 'next/server';
 
-// Fix crítico para Next.js 16 + next-auth v4: o Next.js 16 alterou como
-// X-Forwarded-Host é propagado em ambientes serverless (Vercel Edge/Node).
-// O next-auth v4 usa esse header para montar a redirect_uri no token exchange,
-// mas ele pode divergir da URL usada na fase de autorização → Google rejeita
-// com "URL de retorno não autorizada" / OAuthCallback.
-// Solução: sobrescrever os headers de forwarded antes de passar ao handler,
-// garantindo consistência entre authorization request e token exchange.
-const NEXTAUTH_URL = process.env.NEXTAUTH_URL?.trim() || '';
+// Fix crítico para Next.js 16 + next-auth v4 na Vercel:
+// O Next.js 16 mudou como X-Forwarded-Host/Proto são propagados em serverless.
+// O next-auth v4 lê esses headers para montar a redirect_uri no token exchange,
+// mas eles podem divergir da URL usada na fase de autorização → Google rejeita
+// com OAuthCallback ("URL de retorno não autorizada").
+// Solução: injetar NEXTAUTH_URL via env ANTES de criar o handler, e garantir
+// que os headers forwarded estejam consistentes com o domínio canônico.
+const CANONICAL_URL = process.env.NEXTAUTH_URL?.trim() || '';
 
-function patchForwardedHeaders(req: NextRequest): NextRequest {
-  if (!NEXTAUTH_URL) return req;
+if (CANONICAL_URL && !process.env.NEXTAUTH_URL) {
+  process.env.NEXTAUTH_URL = CANONICAL_URL;
+}
 
-  try {
-    const url = new URL(NEXTAUTH_URL);
-    // Clonar headers para evitar mutação do request original
-    const headers = new Headers(req.headers);
-    headers.set('x-forwarded-host', url.host);
-    headers.set('x-forwarded-proto', url.protocol.replace(':', ''));
-    // Criar novo request com headers corrigidos
-    return new NextRequest(req.url, {
-      method: req.method,
-      headers,
-      body: req.body,
-      signal: req.signal,
-    });
-  } catch {
-    return req;
+// Criar handler UMA VEZ no módulo — next-auth v4 cacheia estado interno.
+// Recriar a cada request causa perda de PKCE/state cookies → OAuthCallback.
+const { handlers } = NextAuth(authOptions);
+
+// Wrapper que normaliza headers forwarded antes de delegar ao next-auth.
+async function withPatchedHeaders(req: NextRequest, ctx: unknown) {
+  if (CANONICAL_URL) {
+    try {
+      const url = new URL(CANONICAL_URL);
+      req.headers.set('x-forwarded-host', url.host);
+      req.headers.set('x-forwarded-proto', url.protocol.replace(':', ''));
+    } catch {
+      // Se CANONICAL_URL for inválida, seguir com headers originais
+    }
   }
+  return handlers[req.method as keyof typeof handlers](req, ctx);
 }
 
-async function patchedHandler(req: NextRequest, ctx?: unknown) {
-  const patchedReq = patchForwardedHeaders(req);
-  // next-auth v4 exporta um handler que aceita (req, ctx)
-  const handler = NextAuth(authOptions);
-  return handler(patchedReq, ctx);
-}
-
-export { patchedHandler as GET, patchedHandler as POST };
+export const GET = withPatchedHeaders;
+export const POST = withPatchedHeaders;
