@@ -1,32 +1,15 @@
 import { NextAuthOptions } from 'next-auth';
-import GoogleProvider from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { db } from '@/lib/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { grantFounderBadge, grantWelcomeBadge } from '@/lib/welcome-rewards';
-import crypto from 'crypto';
+import { grantFounderBadge } from '@/lib/welcome-rewards';
 import bcrypt from 'bcryptjs';
-import { DUMMY_BCRYPT_HASH, maskEmail } from '@/lib/sanitize';
+import { DUMMY_BCRYPT_HASH } from '@/lib/sanitize';
 
 // Mensagem genérica para erros de autenticação. Não diferenciar
 // "usuário não existe" vs "senha incorreta" evita enumeração de e-mails.
 const AUTH_ERROR_GENERIC = 'E-mail ou senha inválidos';
-const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? '';
-const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? '';
-
-if (!googleClientId || !googleClientSecret) {
-  console.error('[AUTH] Google OAuth configuration is incomplete', {
-    googleClientIdConfigured: Boolean(googleClientId),
-    googleClientSecretConfigured: Boolean(googleClientSecret),
-  });
-} else {
-  console.log('[AUTH] Google OAuth credentials loaded:', {
-    clientIdPrefix: googleClientId.slice(0, 12) + '...',
-    secretLength: googleClientSecret.length,
-    secretPrefix: googleClientSecret.slice(0, 4) + '...',
-  });
-}
 
 // Failsafe: detecta NEXTAUTH_SECRET ausente/placeholder. Em vez de travar o
 // build (que roda com NODE_ENV=production), trava apenas em RUNTIME — no
@@ -42,40 +25,9 @@ function assertNextAuthSecretSafe(): void {
   }
 }
 
-// Resolver NEXTAUTH_URL de forma robusta na Vercel — o next-auth v4 usa
-// essa variável para montar a redirect_uri enviada ao Google. Se estiver
-// ausente ou errada, o Google rejeita o callback com "URL de retorno não autorizada".
-const resolvedNextAuthUrl =
-  process.env.NEXTAUTH_URL?.trim() ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
-
-if (!resolvedNextAuthUrl && process.env.NODE_ENV === 'production') {
-  console.error(
-    '[AUTH] NEXTAUTH_URL e VERCEL_URL ausentes — OAuth vai falhar. ' +
-      'Defina NEXTAUTH_URL=https://edrush.vercel.app na Vercel.',
-  );
-}
-
 export const authOptions: NextAuthOptions = {
-  // next-auth v4 não suporta trustHost (apenas v5/Beta). A confiança no host
-  // é garantida via NEXTAUTH_URL explícito + fallback para VERCEL_URL acima.
   debug: process.env.NODE_ENV !== 'production',
   providers: [
-    GoogleProvider({
-      clientId: googleClientId,
-      clientSecret: googleClientSecret,
-      allowDangerousEmailAccountLinking: true,
-      // Forçar parâmetros de autorização sem sobrescrever redirect_uri —
-      // o next-auth v4 monta a redirect_uri internamente e passar ela
-      // manualmente nos params causa mismatch no token exchange.
-      authorization: {
-        params: {
-          prompt: 'consent',
-          access_type: 'offline',
-          response_type: 'code',
-        },
-      },
-    }),
     CredentialsProvider({
       credentials: {
         email: { label: 'Email', type: 'text' },
