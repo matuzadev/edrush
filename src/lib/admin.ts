@@ -43,15 +43,12 @@ export async function requireAdmin(
   userId: string | null | undefined,
   session: Session | null | undefined,
 ): Promise<boolean> {
-  if (
-    !userId ||
-    !session?.user?.email ||
-    session.user.id !== userId
-  ) {
+  const userEmail = session?.user?.email;
+  if (!userId || !userEmail || session.user.id !== userId) {
     return false;
   }
 
-  const sessionEmail = session.user.email?.trim().toLowerCase();
+  const sessionEmail = userEmail.trim().toLowerCase();
   if (!sessionEmail) return false;
 
   try {
