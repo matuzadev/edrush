@@ -126,6 +126,34 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  logger: {
+    error(code, metadata) {
+      // Capturar erros OAuth com detalhes completos para diagnóstico
+      console.error('[AUTH ERROR]', code, JSON.stringify(metadata, null, 2));
+    },
+    warn(code) {
+      console.warn('[AUTH WARN]', code);
+    },
+    debug(code, metadata) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('[AUTH DEBUG]', code, metadata);
+      }
+    },
+  },
+  events: {
+    async signIn(message) {
+      console.log('[AUTH EVENT] signIn:', {
+        provider: message.account?.provider,
+        success: message.success,
+        hasUser: Boolean(message.user),
+      });
+    },
+    async session(message) {
+      if (!message.session) {
+        console.error('[AUTH EVENT] session: sessão vazia após login');
+      }
+    },
+  },
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider === 'google') {
