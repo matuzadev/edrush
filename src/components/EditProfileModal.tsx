@@ -212,10 +212,10 @@ export function EditProfileModal({
   ] as const;
 
   const originStyle = originRect
-    ? ({
+    ? {
         '--origin-x': `${originRect.left + originRect.width / 2}px`,
         '--origin-y': `${originRect.top + originRect.height / 2}px`,
-      } as any)
+      } as React.CSSProperties
     : undefined;
 
   return (
