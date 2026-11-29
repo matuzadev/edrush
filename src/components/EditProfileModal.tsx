@@ -211,11 +211,11 @@ export function EditProfileModal({
     { key: 'seals', label: 'Selos', icon: Award },
   ] as const;
 
-  const originStyle = originRect
-    ? {
+  const originStyle: React.CSSProperties | undefined = originRect
+    ? ({
         '--origin-x': `${originRect.left + originRect.width / 2}px`,
         '--origin-y': `${originRect.top + originRect.height / 2}px`,
-      } as React.CSSProperties
+      } as Record<string, string>)
     : undefined;
 
   return (
