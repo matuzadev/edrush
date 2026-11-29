@@ -2,9 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, FormEvent, useEffect } from 'react';
+import { useState, FormEvent } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Suspense } from 'react';
@@ -43,27 +42,45 @@ function SignupForm() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('A senha deve ter pelo menos 6 caracteres.');
+    if (password.length < 8) {
+      setError('A senha deve ter pelo menos 8 caracteres.');
       setIsSubmitting(false);
       return;
     }
 
     try {
-      const result = await signIn('credentials', {
-        email: email.toLowerCase().trim(),
-        password,
-        name,
-        redirect: false,
-        action: 'signup',
+      // 1. Registrar via API dedicada (validação, hash, badges, referral)
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.toLowerCase().trim(),
+          password,
+        }),
       });
 
-      if (result?.error) {
-        setError('Erro ao criar conta. Verifique seus dados ou tente fazer login.');
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error || 'Erro ao criar conta. Verifique seus dados.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 2. Login automático após registro bem-sucedido
+      const loginResult = await signIn('credentials', {
+        email: email.toLowerCase().trim(),
+        password,
+        redirect: false,
+      });
+
+      if (loginResult?.error) {
+        // Conta criada mas login falhou — redirecionar para login com mensagem
+        router.push('/auth/login?registered=true');
       } else {
         router.push(`${redirect}?registered=true`);
-        router.refresh();
       }
+      router.refresh();
     } catch (err) {
       setError('Ocorreu um erro inesperado. Tente novamente.');
     } finally {

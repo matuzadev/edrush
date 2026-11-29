@@ -18,6 +18,12 @@ export async function POST(req: NextRequest) {
     const { email, password, name, username, birthday, location, referralCode } = await req.json();
 
     // ── basic validation ──────────────────────────────────────────────────────
+    if (typeof email !== 'string' || typeof password !== 'string' || typeof name !== 'string') {
+      return NextResponse.json(
+        { error: 'Nome, email e senha devem ser strings' },
+        { status: 400 }
+      );
+    }
     if (!email || !password || !name) {
       return NextResponse.json(
         { error: 'Nome, email e senha são obrigatórios' },
@@ -89,6 +95,16 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    // Race condition: dois requests simultâneos podem passar pela verificação
+    // de unicidade e falhar no INSERT com UNIQUE constraint. Tratar como 409
+    // em vez de 500 para UX correta.
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('UNIQUE constraint failed')) {
+      return NextResponse.json(
+        { error: 'Email ou username já está em uso' },
+        { status: 409 }
+      );
+    }
     console.error('Erro ao registrar usuário:', error);
     return NextResponse.json(
       { error: 'Erro interno ao registrar usuário' },

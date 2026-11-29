@@ -35,8 +35,7 @@ export const users = sqliteTable(
     senha_hash: text('senha_hash'), // hash bcrypt da senha do usuário
     nome: text('nome'),
     foto_url: text('foto_url'),
-    provider: text('provider').default('email'), // método de autenticação
-    provider_id: text('provider_id'), // ID do Google, etc
+    provider: text('provider').default('email'), // legacy — sempre 'email' após remoção do OAuth
     uf_id: integer('uf_id').references(() => ufs.id),
     cidade_id: integer('cidade_id').references(() => cidades.id),
     // Onboarding
@@ -65,7 +64,6 @@ export const users = sqliteTable(
   },
   (table) => [
     index('idx_users_email').on(table.email),
-    index('idx_users_provider_id').on(table.provider_id),
     index('idx_users_uf_id').on(table.uf_id),
     index('idx_users_cidade_id').on(table.cidade_id),
   ]
