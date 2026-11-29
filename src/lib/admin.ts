@@ -28,20 +28,11 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   return ADMIN_EMAILS.includes(email.toLowerCase());
 }
 
-function hasVerifiedGoogleSession(
-  session: Session | null | undefined,
-): session is Session {
-  return (
-    session?.user?.provider === 'google' &&
-    session.user.googleEmailVerified === true
-  );
-}
-
 export function isAdminSession(session: Session | null | undefined): boolean {
-  return (
-    hasVerifiedGoogleSession(session) &&
-    isAdminEmail(session.user.email)
-  );
+  // Com a remoção do Google OAuth, a verificação de admin é baseada
+  // exclusivamente no email da sessão + lista ADMIN_EMAILS.
+  if (!session?.user?.email) return false;
+  return isAdminEmail(session.user.email);
 }
 
 /**
