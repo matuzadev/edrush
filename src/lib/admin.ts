@@ -36,7 +36,8 @@ export function isAdminSession(session: Session | null | undefined): boolean {
 }
 
 /**
- * Confirms both the authenticated Google identity and the user's admin grant.
+ * Confirma identidade autenticada (email/senha) e permissão de admin.
+ * Google OAuth foi removido — verificação baseada em sessão válida + email.
  */
 export async function requireAdmin(
   userId: string | null | undefined,
@@ -44,7 +45,7 @@ export async function requireAdmin(
 ): Promise<boolean> {
   if (
     !userId ||
-    !hasVerifiedGoogleSession(session) ||
+    !session?.user?.email ||
     session.user.id !== userId
   ) {
     return false;
