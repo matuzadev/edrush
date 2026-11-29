@@ -20,6 +20,12 @@ if (!googleClientId || !googleClientSecret) {
     googleClientIdConfigured: Boolean(googleClientId),
     googleClientSecretConfigured: Boolean(googleClientSecret),
   });
+} else {
+  console.log('[AUTH] Google OAuth credentials loaded:', {
+    clientIdPrefix: googleClientId.slice(0, 12) + '...',
+    secretLength: googleClientSecret.length,
+    secretPrefix: googleClientSecret.slice(0, 4) + '...',
+  });
 }
 
 // Failsafe: detecta NEXTAUTH_SECRET ausente/placeholder. Em vez de travar o
