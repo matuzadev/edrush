@@ -10,7 +10,7 @@ import { signIn } from 'next-auth/react';
 import { Suspense } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, Loader2,
-  Zap, AlertCircle
+  Zap, AlertCircle, CheckCircle2
 } from 'lucide-react';
 
 const PERKS = [
