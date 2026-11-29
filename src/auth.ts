@@ -46,11 +46,23 @@ function assertNextAuthSecretSafe(): void {
 }
 
 export const authOptions: NextAuthOptions = {
+  // Forçar confiança no host da Vercel — sem isso, next-auth v4 rejeita
+  // callbacks quando o header X-Forwarded-Host não bate com NEXTAUTH_URL.
+  trustHost: true,
+  debug: process.env.NODE_ENV !== 'production',
   providers: [
     GoogleProvider({
       clientId: googleClientId,
       clientSecret: googleClientSecret,
       allowDangerousEmailAccountLinking: true,
+      // Normalizar authorization params para evitar mismatch de redirect_uri
+      authorization: {
+        params: {
+          prompt: 'consent',
+          access_type: 'offline',
+          response_type: 'code',
+        },
+      },
     }),
     CredentialsProvider({
       credentials: {
