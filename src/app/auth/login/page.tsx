@@ -7,11 +7,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { getGoogleSignInErrorMessage, startGoogleSignIn } from '@/lib/google-sign-in';
 import { Suspense } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, Loader2,
-  BookOpen, BarChart2, Zap, CheckCircle2, AlertCircle
+  Zap, AlertCircle
 } from 'lucide-react';
 
 const PERKS = [
@@ -25,7 +24,6 @@ function LoginForm() {
   const searchParams = useSearchParams() ?? new URLSearchParams();
   const redirect = searchParams.get('redirect') || '/dashboard';
   const justRegistered = searchParams.get('registered') === 'true';
-  const googleAuthError = getGoogleSignInErrorMessage(searchParams.get('error'));
   const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [presenceStatus, setPresenceStatus] = useState<'loading' | 'live' | 'error'>('loading');
 
@@ -35,7 +33,6 @@ function LoginForm() {
   const [error, setError]               = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -102,17 +99,6 @@ function LoginForm() {
       setError('Erro de conexão. Tente novamente.');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    setError('');
-    setIsGoogleLoading(true);
-    try {
-      await startGoogleSignIn(redirect);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Não foi possível iniciar o acesso com Google.');
-      setIsGoogleLoading(false);
     }
   };
 
