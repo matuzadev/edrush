@@ -20,10 +20,11 @@ export async function GET() {
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    console.error('Erro ao consultar estudantes online:', error);
+    // Tabela pode não existir ainda — retorna 0 em vez de erro 500
+    console.warn('Tabela student_presence indisponível, retornando count=0:', error);
     return NextResponse.json(
-      { error: 'Não foi possível consultar a presença dos estudantes.' },
-      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+      { count: 0 },
+      { headers: { 'Cache-Control': 'no-store' } },
     );
   }
 }
