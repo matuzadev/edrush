@@ -101,12 +101,99 @@ export const authOptions: NextAuthOptions = {
   events: {
     // next-auth v4 SignInEvent tem shape: { user, account, profile, isNewUser }
     // NÃO tem campo `success` — isso é da v5/Beta. Usar apenas campos existentes.
-    async signIn({ user, account, isNewUser }) {
+    async signIn({ user, account, profile, isNewUser }) {
       console.log('[AUTH EVENT] signIn:', {
         provider: account?.provider,
         hasUser: Boolean(user),
         isNewUser: isNewUser ?? false,
       });
+
+      // ── Account Linking para Google OAuth ──────────────────────────────
+      // Quando um usuário faz login via Google:
+      // 1. Se já existe conta com mesmo email → vincula o provider Google à conta existente
+      // 2. Se é novo → cria usuário + account record
+      // Isso permite que usuários com conta email/senha também usem Google (mesmo email).
+      if (account?.provider === 'google' && user?.email) {
+        const email = user.email.toLowerCase().trim();
+        const now = new Date().toISOString();
+
+        // Verifica se já existe account vinculada a este provider+providerAccountId
+        const existingAccount = await db.query.accounts.findFirst({
+          where: and(
+            eq(accounts.provider, 'google'),
+            eq(accounts.provider_account_id, account.providerAccountId),
+          ),
+        });
+
+        if (!existingAccount) {
+          // Busca usuário existente por email
+          const existingUser = await db.query.users.findFirst({
+            where: eq(users.email, email),
+          });
+
+          let userId: string;
+
+          if (existingUser) {
+            // Account linking: vincula Google ao usuário existente
+            userId = existingUser.id;
+            // Atualiza foto se não tiver
+            if (!existingUser.foto_url && user.image) {
+              await db.update(users)
+                .set({ foto_url: user.image, atualizado_em: now })
+                .where(eq(users.id, existingUser.id));
+            }
+            console.log('[AUTH] Account linked: Google → existing user', userId);
+          } else {
+            // Novo usuário via Google
+            userId = crypto.randomUUID();
+            await db.insert(users).values({
+              id: userId,
+              email,
+              nome: user.name || profile?.name || email.split('@')[0],
+              foto_url: user.image || profile?.picture || null,
+              provider: 'google',
+              criado_em: now,
+              atualizado_em: now,
+            });
+            console.log('[AUTH] New user created via Google:', userId);
+          }
+
+          // Cria o account record vinculando provider ao usuário
+          await db.insert(accounts).values({
+            user_id: userId,
+            type: 'oauth',
+            provider: 'google',
+            provider_account_id: account.providerAccountId,
+            refresh_token: account.refresh_token ?? null,
+            access_token: account.access_token ?? null,
+            expires_at: account.expires_at ?? null,
+            token_type: account.token_type ?? null,
+            scope: account.scope ?? null,
+            id_token: account.id_token ?? null,
+            session_state: account.session_state ?? null,
+            criado_em: now,
+          });
+
+          // Garante que o user object retornado tenha o ID correto
+          user.id = userId;
+        } else {
+          // Account já existe — apenas atualiza tokens se necessário
+          user.id = existingAccount.user_id;
+          if (account.access_token || account.refresh_token) {
+            await db.update(accounts)
+              .set({
+                access_token: account.access_token ?? undefined,
+                refresh_token: account.refresh_token ?? undefined,
+                expires_at: account.expires_at ?? undefined,
+                id_token: account.id_token ?? undefined,
+              })
+              .where(eq(accounts.id, existingAccount.id));
+          }
+        }
+
+        // Concede badge de fundador para novos usuários Google também
+        await grantFounderBadge(user.id, user.email);
+      }
     },
     async session({ session }) {
       if (!session) {
