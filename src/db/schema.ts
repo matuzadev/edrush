@@ -673,7 +673,38 @@ export const reports = sqliteTable(
   ],
 );
 
+// Tabela de Accounts (OAuth — vincula providers externos a usuários)
+export const accounts = sqliteTable(
+  'accounts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    user_id: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(), // 'oauth' | 'credentials'
+    provider: text('provider').notNull(), // 'google', 'credentials', etc.
+    provider_account_id: text('provider_account_id').notNull(), // ID do usuário no provider
+    refresh_token: text('refresh_token'),
+    access_token: text('access_token'),
+    expires_at: integer('expires_at'),
+    token_type: text('token_type'),
+    scope: text('scope'),
+    id_token: text('id_token'),
+    session_state: text('session_state'),
+    criado_em: text('criado_em').notNull(),
+  },
+  (table) => [
+    index('idx_accounts_user_id').on(table.user_id),
+    index('idx_accounts_provider_account').on(table.provider, table.provider_account_id),
+  ]
+);
+
 // Relações
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, {
+    fields: [accounts.user_id],
+    references: [users.id],
+  }),
+}));
+
 export const ufsRelations = relations(ufs, ({ many }) => ({
   cidades: many(cidades),
   users: many(users),
