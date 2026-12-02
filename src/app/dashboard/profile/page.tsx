@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +8,6 @@ import { usUserProfile } from '@/hooks/useProfile';
 import { AvatarSelector } from '@/components/AvatarSelector';
 import { AvatarBorder } from '@/components/AvatarBorder';
 import { StoreItemPreview } from '@/components/store/StoreItemPreview';
-import { ConcursoBadge } from '@/components/ConcursoBadge';
 import { AddFriendsModal } from '@/components/AddFriendsModal';
 import { EditProfileModal } from '@/components/EditProfileModal';
 import { FriendRequests } from '@/components/FriendRequests';
@@ -43,7 +42,7 @@ import {
   X,
 } from 'lucide-react';
 
-// Mapa de cores por tier — usando style inline para evitar problema de classes dinâmicas no Tailwind v4
+// Mapa de cores por tier
 const TIER_GLOW: Record<string, string> = {
   bronze:   'rgba(217,119,6,0.35)',
   silver:   'rgba(148,163,184,0.35)',
@@ -58,14 +57,12 @@ const TIER_GRADIENT: Record<string, string> = {
   platinum: 'linear-gradient(135deg, rgba(76,29,149,0.6), rgba(59,22,120,0.3))',
 };
 
-// Cores de acurácia
 function accuracyColor(pct: number): string {
-  if (pct >= 80) return '#10b981';
-  if (pct >= 60) return '#f59e0b';
-  return '#ef4444';
+  if (pct >= 80) return '#4A7C3A';
+  if (pct >= 60) return '#C9A961';
+  return '#B85C3A';
 }
 
-// Tiers de domínio por disciplina (visual + label)
 type MasteryTier = {
   label: string;
   color: string;
@@ -76,18 +73,17 @@ type MasteryTier = {
 
 function getMasteryTier(accuracy: number): MasteryTier {
   if (accuracy >= 85) {
-    return { label: 'Domínio',     color: '#10b981', accent: '#34d399', glow: 'rgba(16,185,129,0.35)', Icon: Crown };
+    return { label: 'Domínio',     color: '#4A7C3A', accent: '#8FB078', glow: 'rgba(74,124,58,0.35)', Icon: Crown };
   }
   if (accuracy >= 70) {
-    return { label: 'Avançado',    color: '#06b6d4', accent: '#22d3ee', glow: 'rgba(6,182,212,0.35)',  Icon: Sparkles };
+    return { label: 'Avançado',    color: '#2D5016', accent: '#4A7C3A', glow: 'rgba(45,80,22,0.35)',  Icon: Sparkles };
   }
   if (accuracy >= 55) {
-    return { label: 'Em evolução', color: '#eab308', accent: '#facc15', glow: 'rgba(234,179,8,0.35)',  Icon: Target };
+    return { label: 'Em evolução', color: '#C9A961', accent: '#D4BC7A', glow: 'rgba(201,169,97,0.35)',  Icon: Target };
   }
-  return     { label: 'Foco aqui',  color: '#f43f5e', accent: '#fb7185', glow: 'rgba(244,63,94,0.35)',  Icon: AlertCircle };
+  return     { label: 'Foco aqui',  color: '#B85C3A', accent: '#D47A5A', glow: 'rgba(184,92,58,0.35)',  Icon: AlertCircle };
 }
 
-// Formata "lingua-portuguesa" → "Língua Portuguesa"
 function formatDisciplina(raw: string): string {
   return raw
     .split('-')
@@ -105,8 +101,14 @@ export default function ProfilePage() {
   const [isAddFriendsOpen, setIsAddFriendsOpen] = useState(false);
   const [isFriendsPopupOpen, setIsFriendsPopupOpen] = useState(false);
   const [friendsCount, setFriendsCount] = useState<number | null>(null);
+  const [viewingFriend, setViewingFriend] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>('Todos');
 
-  // Carrega só a contagem de amigos para o badge (leve, ~1 request)
+  // Animação de entrada
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!user) return;
     fetch('/api/friends')
@@ -117,14 +119,31 @@ export default function ProfilePage() {
       .catch(() => {});
   }, [user]);
 
-  const [viewingFriend, setViewingFriend] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string>('Todos');
-
   useEffect(() => {
     if (!authLoading && !user) router.push('/auth/login');
   }, [user, authLoading, router]);
+
+  // IntersectionObserver para animações
+  useEffect(() => {
+    if (profileLoading || !containerRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('profile-animate-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    const elements = containerRef.current.querySelectorAll('.profile-animate');
+    elements.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, [profileLoading]);
 
   const handleSaveProfile = async (data: {
     username: string;
@@ -180,14 +199,12 @@ export default function ProfilePage() {
       ? profile.achievements
       : profile.achievements.filter((m) => m.category === activeCategory);
 
-  // weeklyProgress vem da API (campo adicionado em /api/user/stats)
   const weeklyProgress = (profile as unknown as {
     weeklyProgress?: { day: string; date: string; answered: number; correct: number }[];
   }).weeklyProgress ?? [];
 
   const maxWeeklyAnswered = Math.max(...weeklyProgress.map((d) => d.answered), 1);
 
-  // byDisciplina vem da API
   const byDisciplina = (profile as unknown as {
     byDisciplina?: { disciplina: string; answered: number; correct: number; accuracy: number }[];
   }).byDisciplina ?? [];
@@ -196,86 +213,79 @@ export default function ProfilePage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[var(--emerald-500)] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#0A0F0D] flex items-center justify-center">
+        <div className="relative">
+          <div className="w-16 h-16 border-4 border-[#2D5016]/30 border-t-[#4A7C3A] rounded-full animate-spin" />
+          <div className="absolute inset-0 w-16 h-16 border-4 border-[#4A7C3A]/20 border-b-[#8FB078] rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      {/* Navbar */}
-      <nav className="bg-[var(--card)]/80 backdrop-blur-lg border-b border-[var(--border)] sticky top-0 z-50 px-6 h-16 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className="text-lg font-bold text-gradient"
-          >
-            EDRUSH
-          </Link>
-          <span className="hidden sm:inline text-slate-600">·</span>
-          <span className="hidden sm:inline text-sm text-slate-400 font-medium">Meu Perfil</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <NotificationBell />
-          <button
-            onClick={() => { signOut(); router.push('/'); }}
-            className="text-slate-400 hover:text-red-400 transition"
-            aria-label="Sair da conta"
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-[#0A0F0D] text-[#E8E8E8]" ref={containerRef}>
+      {/* Background grid sutil */}
+      <div
+        className="fixed inset-0 pointer-events-none opacity-[0.03]"
+        style={{
+          backgroundImage: `linear-gradient(#4A7C3A 1px, transparent 1px), linear-gradient(90deg, #4A7C3A 1px, transparent 1px)`,
+          backgroundSize: '60px 60px'
+        }}
+      />
 
-      <main className="max-w-5xl mx-auto px-4 py-10">
+      <UnifiedNavbar title="Meu Perfil" />
+
+      <main className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {profileLoading ? (
           <div className="flex items-center justify-center py-32">
-            <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+            <div className="relative">
+              <div className="w-16 h-16 border-4 border-[#2D5016]/30 border-t-[#4A7C3A] rounded-full animate-spin" />
+            </div>
           </div>
         ) : error ? (
-          <div className="text-center py-32 text-slate-400">{error}</div>
+          <div className="text-center py-32 text-[#8FB078]/60">{error}</div>
         ) : (
           <div className="space-y-6">
-            {/* ── Hero ── */}
-            <div className="relative overflow-hidden glass-card">
-              {/* Glow de fundo */}
-              <div
-                className="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none"
-                style={{ background: 'radial-gradient(circle, var(--emerald-500), var(--cyan-500))' }}
+            {/* ── Hero Card ── */}
+            <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl" style={{
+              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
+              border: '1px solid rgba(74,124,58,0.2)'
+            }}>
+              {/* Glow decorativo */}
+              <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-15 pointer-events-none"
+                style={{ background: 'radial-gradient(circle, #4A7C3A, transparent 70%)' }}
               />
-              {/* Faixa de gradiente no topo */}
-              <div
-                className="absolute top-0 left-0 right-0 h-px pointer-events-none divider-gradient"
+              <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-10 pointer-events-none"
+                style={{ background: 'radial-gradient(circle, #C9A961, transparent 70%)' }}
               />
-              {/* Banner decorativo */}
-              <div className="h-24 bg-gradient-to-br from-[var(--emerald-500)]/20 via-[var(--cyan-500)]/10 to-transparent" />
 
-              <div className="relative px-6 pb-6 -mt-12">
-                {/* Avatar + ações */}
-                <div className="flex items-end justify-between mb-5">
+              {/* Banner gradiente */}
+              <div className="h-28 sm:h-32" style={{
+                background: 'linear-gradient(135deg, rgba(45,80,22,0.4) 0%, rgba(74,124,58,0.2) 50%, rgba(201,169,97,0.1) 100%)'
+              }} />
+
+              <div className="relative px-6 sm:px-8 pb-8 -mt-16">
+                {/* Avatar + Ações */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-6">
                   <div className="relative">
-                    <AvatarBorder slug={profile.equippedBorder} size={96}>
+                    <AvatarBorder slug={profile.equippedBorder} size={112}>
                       <AvatarSelector selectedId={profile.avatar_id} size="lg" imageUrl={profile.foto_url} />
                     </AvatarBorder>
                     {/* Badge de nível */}
-                    <div
-                      className="absolute -bottom-1 -right-1 px-2.5 py-0.5 rounded-full text-xs font-black border z-10"
-                      style={{
-                        backgroundColor: 'rgba(15,23,42,0.95)',
-                        borderColor: 'rgba(16,185,129,0.5)',
-                        color: '#34d399',
-                      }}
-                    >
+                    <div className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full text-xs font-black border z-10" style={{
+                      backgroundColor: 'rgba(10,15,13,0.95)',
+                      borderColor: 'rgba(74,124,58,0.5)',
+                      color: '#8FB078',
+                      boxShadow: '0 0 12px rgba(74,124,58,0.3)'
+                    }}>
                       Nv {profile.level}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pb-1 flex-wrap justify-end">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <button
                       onClick={copyProfileUrl}
-                      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-400 border border-white/10 hover:border-emerald-500/40 rounded-lg px-3 py-1.5 transition"
-                      title="Copiar link do perfil"
+                      className="flex items-center gap-1.5 text-xs text-[#8FB078]/70 hover:text-[#8FB078] border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 rounded-xl px-4 py-2 transition-all"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copiado!' : 'Compartilhar'}
@@ -283,19 +293,21 @@ export default function ProfilePage() {
                     <Link
                       href={`/perfil/${encodeURIComponent(displayName)}`}
                       target="_blank"
-                      className="text-xs text-slate-400 hover:text-emerald-400 border border-white/10 hover:border-emerald-500/40 rounded-lg px-3 py-1.5 transition"
+                      className="text-xs text-[#8FB078]/70 hover:text-[#8FB078] border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 rounded-xl px-4 py-2 transition-all"
                     >
                       Ver público
                     </Link>
                   </div>
                 </div>
 
-                {/* Nome e bio */}
-                <div className="mb-5">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-2xl font-black text-white">{displayName}</h1>
+                {/* Nome e badges */}
+                <div className="mb-6">
+                  <div className="flex items-center gap-3 flex-wrap mb-2">
+                    <h1 className="text-3xl sm:text-4xl font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                      {displayName}
+                    </h1>
                     {profile.equippedBadges && profile.equippedBadges.length > 0 && (
-                      <div className="flex items-center gap-1.5" title="Selos equipados">
+                      <div className="flex items-center gap-1.5">
                         {profile.equippedBadges.map((badge) => (
                           <div key={badge.id} title={badge.name}>
                             <StoreItemPreview item={badge} size={28} />
@@ -303,121 +315,128 @@ export default function ProfilePage() {
                         ))}
                       </div>
                     )}
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-xs font-black border"
-                      style={{
-                        background: 'rgba(15,23,42,0.8)',
-                        borderColor: 'rgba(16,185,129,0.4)',
-                        color: '#34d399',
-                      }}
-                    >
+                    <span className="px-3 py-1 rounded-full text-xs font-black border" style={{
+                      background: 'rgba(45,80,22,0.3)',
+                      borderColor: 'rgba(74,124,58,0.4)',
+                      color: '#8FB078'
+                    }}>
                       {profile.levelName}
                     </span>
                     {profile.streak > 0 && (
-                      <span className="flex items-center gap-1 text-xs font-bold text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-full px-2.5 py-0.5">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#C9A961] bg-[#C9A961]/10 border border-[#C9A961]/20 rounded-full px-3 py-1">
                         <Flame className="w-3.5 h-3.5" />
                         {profile.streak} dias
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">/perfil/{displayName}</p>
+                  <p className="text-sm text-[#8FB078]/50 font-mono">/perfil/{displayName}</p>
                   {profile.bio && (
-                    <p className="text-slate-300 text-sm mt-2 leading-relaxed italic max-w-lg">
+                    <p className="text-[#8FB078]/80 text-sm mt-3 leading-relaxed italic max-w-lg border-l-2 border-[#2D5016]/50 pl-4">
                       {profile.bio}
                     </p>
                   )}
                 </div>
 
                 {/* Barra de XP */}
-                <div className="mb-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                <div className="mb-6 p-5 rounded-2xl" style={{
+                  background: 'linear-gradient(135deg, rgba(45,80,22,0.15), rgba(17,26,20,0.5))',
+                  border: '1px solid rgba(74,124,58,0.15)'
+                }}>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-[#8FB078]/60 uppercase tracking-widest">
                       Progresso de nível
                     </span>
-                    <span className="text-xs font-bold text-emerald-400">
+                    <span className="text-sm font-black text-[#4A7C3A]">
                       {profile.xp.toLocaleString('pt-BR')} XP
                     </span>
                   </div>
-                  <div className="h-3 bg-slate-800/80 rounded-full overflow-hidden border border-white/5">
+                  <div className="h-3 bg-[#0A0F0D] rounded-full overflow-hidden border border-[#2D5016]/30">
                     <div
-                      className="h-full rounded-full transition-all duration-1000"
+                      className="h-full rounded-full transition-all duration-1000 ease-out relative"
                       style={{
                         width: `${profile.xpProgressPct}%`,
-                        background: 'linear-gradient(90deg, #059669, #10b981, #34d399)',
-                        boxShadow: '0 0 14px rgba(16,185,129,0.5)',
+                        background: 'linear-gradient(90deg, #2D5016, #4A7C3A, #8FB078)',
+                        boxShadow: '0 0 16px rgba(74,124,58,0.4)'
                       }}
-                    />
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                    </div>
                   </div>
-                  <div className="flex justify-between mt-1.5 text-[11px] text-slate-600">
+                  <div className="flex justify-between mt-2 text-[11px] text-[#8FB078]/40">
                     <span>{profile.xpIntoLevel.toLocaleString('pt-BR')} / {profile.xpNeeded.toLocaleString('pt-BR')} XP</span>
                     <span>+{(profile.xpNeeded - profile.xpIntoLevel).toLocaleString('pt-BR')} para Nível {profile.level + 1}</span>
                   </div>
                 </div>
 
+                {/* Welcome Kit */}
                 {profile.hasWelcomeKit && (
-                  <div className="mb-5 overflow-hidden rounded-xl border border-amber-300/20 bg-gradient-to-r from-amber-500/10 via-emerald-500/5 to-cyan-500/10">
-                    <div className="flex items-center gap-3 border-b border-white/5 px-4 py-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300">
+                  <div className="mb-6 overflow-hidden rounded-2xl border border-[#C9A961]/20" style={{
+                    background: 'linear-gradient(135deg, rgba(201,169,97,0.08), rgba(45,80,22,0.05))'
+                  }}>
+                    <div className="flex items-center gap-3 border-b border-[#C9A961]/10 px-5 py-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C9A961]/10 text-[#C9A961]">
                         <Gift className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-black uppercase tracking-wider text-amber-200">Kit de boas-vindas</p>
-                        <p className="text-[11px] text-slate-400">Sua jornada começou com recompensas especiais.</p>
+                        <p className="text-xs font-black uppercase tracking-wider text-[#C9A961]">Kit de boas-vindas</p>
+                        <p className="text-[11px] text-[#8FB078]/50">Sua jornada começou com recompensas especiais.</p>
                       </div>
                       <Link
                         href="/dashboard/inventario"
-                        className="ml-auto hidden items-center gap-1 text-xs font-bold text-emerald-300 hover:text-emerald-200 sm:flex"
+                        className="ml-auto hidden items-center gap-1 text-xs font-bold text-[#4A7C3A] hover:text-[#8FB078] sm:flex transition-colors"
                       >
                         Ver inventário <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
-                    <div className="grid grid-cols-3 divide-x divide-white/5">
+                    <div className="grid grid-cols-3 divide-x divide-[#C9A961]/10">
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Gem className="h-4 w-4 shrink-0 text-cyan-300" />
-                        <span className="text-[11px] font-bold text-slate-200">500 cristais</span>
+                        <Gem className="h-4 w-4 shrink-0 text-[#8FB078]" />
+                        <span className="text-[11px] font-bold text-[#E8E8E8]">500 cristais</span>
                       </div>
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Zap className="h-4 w-4 shrink-0 text-emerald-300" />
-                        <span className="text-[11px] font-bold text-slate-200">50 XP</span>
+                        <Zap className="h-4 w-4 shrink-0 text-[#4A7C3A]" />
+                        <span className="text-[11px] font-bold text-[#E8E8E8]">50 XP</span>
                       </div>
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Award className="h-4 w-4 shrink-0 text-amber-300" />
-                        <span className="text-[11px] font-bold text-slate-200">Medalha Recruta</span>
+                        <Award className="h-4 w-4 shrink-0 text-[#C9A961]" />
+                        <span className="text-[11px] font-bold text-[#E8E8E8]">Medalha Recruta</span>
                       </div>
                     </div>
                   </div>
                 )}
 
                 {saveError && (
-                  <p className="text-red-400 text-xs mb-3 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                  <p className="text-[#B85C3A] text-xs mb-4 bg-[#B85C3A]/10 border border-[#B85C3A]/20 rounded-xl px-4 py-3">
                     {saveError}
                   </p>
                 )}
 
-                <div className="flex items-center gap-2">
+                {/* Botões de ação */}
+                <div className="flex items-center gap-3 flex-wrap">
                   <button
                     id="btn-editar-perfil"
                     onClick={(e) => {
                       setEditModalOrigin((e.currentTarget as HTMLButtonElement).getBoundingClientRect());
                       setIsEditModalOpen(true);
                     }}
-                    className="flex items-center gap-2 px-5 py-2.5 btn-gradient rounded-xl font-bold text-sm shadow-[var(--glow-emerald)] hover-lift"
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all hover:-translate-y-0.5"
+                    style={{
+                      background: 'linear-gradient(135deg, #2D5016, #4A7C3A)',
+                      color: '#E8E8E8',
+                      boxShadow: '0 4px 20px -4px rgba(74,124,58,0.4)'
+                    }}
                   >
                     <Edit className="w-4 h-4" />
                     Editar Perfil
                   </button>
                   <button
                     onClick={() => setIsFriendsPopupOpen(true)}
-                    className="relative flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-semibold text-sm text-slate-300 hover:text-white transition-all input-modern border-[var(--cyan-500)]/30 hover:border-[var(--cyan-400)] hover:shadow-[var(--glow-cyan)]"
-                    title="Amigos"
-                    aria-label="Abrir lista de amigos"
+                    className="relative flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-[#8FB078] hover:text-white transition-all border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 hover:bg-[#2D5016]/20"
                   >
-                    <Users className="w-4 h-4 text-[var(--cyan-400)]" />
+                    <Users className="w-4 h-4 text-[#4A7C3A]" />
                     <span className="hidden sm:inline">Amigos</span>
                     {friendsCount !== null && friendsCount > 0 && (
-                      <span
-                        className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center tabular-nums badge-neon cyan"
-                      >
+                      <span className="ml-1 min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-[#4A7C3A] text-[#0A0F0D]">
                         {friendsCount}
                       </span>
                     )}
@@ -429,656 +448,206 @@ export default function ProfilePage() {
             {/* ── Programa de Indicação ── */}
             <Link
               href="/dashboard/referral"
-              className="referral-cta relative block overflow-hidden rounded-2xl group"
+              className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out group relative block overflow-hidden rounded-2xl"
               style={{
-                background: 'linear-gradient(135deg, rgba(6,78,59,0.55) 0%, rgba(15,23,42,0.85) 50%, rgba(8,51,68,0.55) 100%)',
-                border: '1px solid rgba(16,185,129,0.30)',
-                boxShadow: '0 12px 36px -12px rgba(16,185,129,0.25)',
+                background: 'linear-gradient(135deg, rgba(45,80,22,0.3) 0%, rgba(10,15,13,0.9) 50%, rgba(74,124,58,0.15) 100%)',
+                border: '1px solid rgba(74,124,58,0.25)',
+                transitionDelay: '100ms'
               }}
             >
-              <style>{`
-                @keyframes referralShimmer {
-                  0%   { transform: translateX(-110%) skewX(-12deg); }
-                  100% { transform: translateX(220%)  skewX(-12deg); }
-                }
-                .referral-cta:hover .referral-shine { animation: referralShimmer 1.2s ease-out; }
-                @keyframes referralFloat {
-                  0%, 100% { transform: translateY(0) rotate(-8deg); }
-                  50%      { transform: translateY(-3px) rotate(-8deg); }
-                }
-                .referral-cta:hover .referral-gift { animation: referralFloat 1.6s ease-in-out infinite; }
-              `}</style>
-
-              {/* Linha de gradient no topo */}
-              <div
-                className="absolute top-0 left-0 right-0 h-px pointer-events-none divider-gradient"
+              <div className="absolute -left-12 -top-12 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-30"
+                style={{ background: 'radial-gradient(circle, #4A7C3A 0%, transparent 70%)' }}
               />
 
-              {/* Brilho sweep no hover */}
-              <div
-                className="referral-shine absolute top-0 -left-1/3 h-full w-1/3 pointer-events-none opacity-60"
-                style={{
-                  background: 'linear-gradient(90deg, transparent, rgba(16,185,129,0.20), transparent)',
-                }}
-              />
-
-              {/* Glow blob esquerdo */}
-              <div
-                className="absolute -left-12 -top-12 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-40"
-                style={{ background: 'radial-gradient(circle, var(--emerald-500) 0%, transparent 70%)' }}
-              />
-              {/* Glow blob direito */}
-              <div
-                className="absolute -right-16 -bottom-12 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-30"
-                style={{ background: 'radial-gradient(circle, var(--cyan-500) 0%, transparent 70%)' }}
-              />
-
-              {/* Sparkles decorativos */}
-              <Sparkles
-                className="absolute top-3 right-12 text-emerald-400/40 pointer-events-none"
-                size={12}
-              />
-              <Sparkles
-                className="absolute bottom-4 left-32 text-cyan-400/30 pointer-events-none"
-                size={10}
-              />
-
-              <div className="relative flex items-center gap-4 px-5 py-4 sm:py-5">
-                {/* Ícone Gift com glow */}
-                <div
-                  className="referral-gift relative shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(16,185,129,0.30), rgba(6,182,212,0.15))',
-                    border: '1px solid rgba(16,185,129,0.40)',
-                    boxShadow: '0 0 20px -2px rgba(16,185,129,0.45), inset 0 0 12px rgba(16,185,129,0.15)',
-                    transform: 'rotate(-8deg)',
-                  }}
-                >
-                  <Gift size={22} className="text-emerald-300" strokeWidth={2.2} />
-                  {/* Pingo de luz */}
-                  <span
-                    className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full"
-                    style={{
-                      background: '#fbbf24',
-                      boxShadow: '0 0 8px #fbbf24, 0 0 14px rgba(251,191,36,0.6)',
-                    }}
-                  />
+              <div className="relative flex items-center gap-4 px-6 py-5">
+                <div className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center" style={{
+                  background: 'linear-gradient(135deg, rgba(74,124,58,0.3), rgba(45,80,22,0.2))',
+                  border: '1px solid rgba(143,176,120,0.3)',
+                  transform: 'rotate(-6deg)'
+                }}>
+                  <Gift size={22} className="text-[#8FB078]" strokeWidth={2.2} />
                 </div>
 
-                {/* Conteúdo */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span
-                      className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full"
-                      style={{
-                        background: 'linear-gradient(90deg, #10b981, #06b6d4)',
-                        color: '#020617',
-                      }}
-                    >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#4A7C3A] text-[#0A0F0D]">
                       Bônus Exclusivo
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">
-                      · Sem custo
-                    </span>
                   </div>
-                  <h3
-                    className="text-base sm:text-lg font-black leading-tight bg-clip-text text-transparent"
-                    style={{ backgroundImage: 'linear-gradient(90deg, #ffffff, #d1fae5)' }}
-                  >
+                  <h3 className="text-base sm:text-lg font-black leading-tight text-white group-hover:text-[#8FB078] transition-colors">
                     Programa de Indicação
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5 leading-snug">
+                  <p className="text-xs text-[#8FB078]/60 mt-0.5">
                     Convide amigos concurseiros para estudar gratuitamente no EdRush.
                   </p>
                 </div>
 
-                {/* CTA */}
-                <div
-                  className="shrink-0 hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-black text-xs transition-all group-hover:gap-2.5"
-                  style={{
-                    background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-                    color: '#020617',
-                    boxShadow: '0 4px 16px -4px rgba(16,185,129,0.50)',
-                  }}
-                >
+                <div className="shrink-0 hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-xs transition-all group-hover:gap-2.5 bg-[#4A7C3A] text-[#0A0F0D]">
                   Indicar agora
                   <ArrowRight size={14} strokeWidth={3} />
-                </div>
-
-                {/* CTA mobile (apenas seta) */}
-                <div
-                  className="shrink-0 sm:hidden w-9 h-9 rounded-xl flex items-center justify-center transition-all group-hover:translate-x-0.5"
-                  style={{
-                    background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-                    color: '#020617',
-                    boxShadow: '0 4px 16px -4px rgba(16,185,129,0.50)',
-                  }}
-                >
-                  <ArrowRight size={16} strokeWidth={3} />
                 </div>
               </div>
             </Link>
 
-            {/* ── Concurso em estudo (linha discreta) ── */}
-            {profile.concursoSlug && (
-              <div className="px-1">
-                <ConcursoBadge slug={profile.concursoSlug} variant="inline" />
-              </div>
-            )}
-
-            {/* ── Info pessoal ── */}
-            <div className="grid grid-cols-3 gap-3">
+            {/* ── Stats Grid ── */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out" style={{ transitionDelay: '200ms' }}>
               {[
-                { icon: <MapPin className="w-4 h-4" />, label: 'Localização', value: profile.location || 'Não definido', color: '#22d3ee' },
-                { icon: <Calendar className="w-4 h-4" />, label: 'Aniversário', value: formatBirthday(profile.birthday), color: '#f472b6' },
-                { icon: <Zap className="w-4 h-4" />, label: 'Na plataforma', value: formatAccountAge(), color: '#fbbf24' },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="relative overflow-hidden bg-gradient-to-br from-slate-900/90 to-slate-900/40 border border-white/8 rounded-xl p-3.5 hover:border-white/15 transition-all"
-                >
-                  <div
-                    className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-                    style={{ background: `linear-gradient(90deg, transparent, ${item.color}66, transparent)` }}
-                  />
-                  <div style={{ color: item.color }}>{item.icon}</div>
-                  <p className="text-white font-semibold text-sm mt-2 truncate">{item.value}</p>
-                  <p className="text-slate-600 text-xs uppercase tracking-wide mt-0.5">{item.label}</p>
+                { label: 'Questões', value: profile.totalAnswered?.toLocaleString('pt-BR') ?? '0', icon: Target, color: '#4A7C3A' },
+                { label: 'Precisão', value: `${profile.accuracy ?? 0}%`, icon: TrendingUp, color: '#8FB078' },
+                { label: 'Tempo', value: profile.studyHours ? `${Math.round(profile.studyHours)}h` : '0h', icon: Zap, color: '#C9A961' },
+                { label: 'Medalhas', value: `${profile.medals}/${profile.totalMedals}`, icon: Award, color: '#2D5016' }
+              ].map((stat, i) => (
+                <div key={i} className="p-5 rounded-2xl text-center" style={{
+                  background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
+                  border: '1px solid rgba(74,124,58,0.12)'
+                }}>
+                  <div className="w-10 h-10 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{
+                    background: `${stat.color}15`,
+                    border: `1px solid ${stat.color}30`
+                  }}>
+                    <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
+                  </div>
+                  <p className="text-2xl font-black text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</p>
+                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">{stat.label}</p>
                 </div>
               ))}
             </div>
 
-            {/* ── Stats principais ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-              {([
-                {
-                  icon: BookOpen,
-                  label: 'Respondidas',
-                  hint: profile.totalPlatformQuestions
-                    ? `de ${profile.totalPlatformQuestions.toLocaleString('pt-BR')} no banco`
-                    : profile.totalQuestionsCorrect > 0
-                      ? `${profile.totalQuestionsCorrect} corretas`
-                      : 'comece agora',
-                  value: profile.totalQuestionsAnswered.toLocaleString('pt-BR'),
-                  accent: '#10b981',
-                  progress: profile.totalPlatformQuestions
-                    ? Math.min(100, Math.round((profile.totalQuestionsAnswered / profile.totalPlatformQuestions) * 100))
-                    : undefined,
-                },
-                {
-                  icon: Target,
-                  label: 'Precisão',
-                  hint: profile.accuracy >= 80 ? 'Excelente!' : profile.accuracy >= 60 ? 'Continue' : 'Foco nas revisões',
-                  value: profile.totalQuestionsAnswered > 0 ? `${profile.accuracy}%` : '—',
-                  accent: accuracyColor(profile.accuracy),
-                  progress: profile.totalQuestionsAnswered > 0 ? profile.accuracy : 0,
-                },
-                {
-                  icon: Flame,
-                  label: 'Sequência',
-                  hint: profile.streak > 0 ? 'dias seguidos' : 'estude hoje!',
-                  value: `${profile.streak}d`,
-                  accent: '#f97316',
-                },
-                {
-                  icon: Award,
-                  label: 'Medalhas',
-                  hint: `de ${profile.totalMedals} possíveis`,
-                  value: `${profile.medals}/${profile.totalMedals}`,
-                  accent: '#eab308',
-                  progress: profile.totalMedals > 0
-                    ? Math.round((profile.medals / profile.totalMedals) * 100)
-                    : 0,
-                },
-                {
-                  icon: Layers,
-                  label: 'Banco',
-                  hint: profile.coveragePct != null
-                    ? `${profile.coveragePct.toFixed(1)}% explorado`
-                    : 'questões cadastradas',
-                  value: profile.totalPlatformQuestions
-                    ? profile.totalPlatformQuestions.toLocaleString('pt-BR')
-                    : '—',
-                  accent: '#a855f7',
-                  progress: profile.coveragePct ?? 0,
-                },
-              ] as const).map((metric) => {
-                const Icon = metric.icon;
-                return (
-                  <div
-                    key={metric.label}
-                    className="relative overflow-hidden bg-gradient-to-br from-slate-900/90 to-slate-900/40 border border-white/8 rounded-2xl p-5 group transition-all hover:border-white/20 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
-                  >
-                    <div
-                      className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-2xl opacity-30 group-hover:opacity-50 transition-opacity pointer-events-none"
-                      style={{ background: metric.accent }}
-                    />
-                    <div
-                      className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-                      style={{ background: `linear-gradient(90deg, transparent, ${metric.accent}, transparent)` }}
-                    />
-                    <div className="relative">
-                      <div
-                        className="w-9 h-9 rounded-xl flex items-center justify-center mb-4 ring-1 ring-white/5"
-                        style={{ background: `${metric.accent}18` }}
-                      >
-                        <Icon size={17} style={{ color: metric.accent }} />
-                      </div>
-                      <div className="text-3xl font-black text-white leading-none mb-1 tabular-nums">
-                        {metric.value}
-                      </div>
-                      <div className="text-xs font-semibold text-slate-300 mb-0.5">{metric.label}</div>
-                      <div className="text-[11px] text-slate-500">{metric.hint}</div>
-                      {'progress' in metric && typeof metric.progress === 'number' && (
-                        <div className="mt-4 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{
-                              width: `${metric.progress}%`,
-                              background: metric.accent,
-                              boxShadow: `0 0 10px ${metric.accent}55`,
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* ── Atividade semanal + Heatmap ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-              {/* Barras semanais */}
-              <div className="relative overflow-hidden bg-gradient-to-br from-slate-900/90 to-slate-900/40 border border-white/8 rounded-2xl p-5">
-                <div
-                  className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-                  style={{ background: 'linear-gradient(90deg, transparent, #10b981, transparent)' }}
-                />
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                    <TrendingUp size={15} className="text-emerald-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-white text-sm">Atividade Semanal</h3>
-                    <p className="text-[11px] text-slate-500">Últimos 7 dias</p>
-                  </div>
+            {/* ── Info Grid ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out" style={{ transitionDelay: '300ms' }}>
+              <div className="p-5 rounded-2xl flex items-center gap-4" style={{
+                background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
+                border: '1px solid rgba(74,124,58,0.12)'
+              }}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
+                  <Calendar className="w-5 h-5 text-[#4A7C3A]" />
                 </div>
-
-                {weeklyProgress.length > 0 ? (
-                  <div className="flex items-end gap-2 h-28">
-                    {weeklyProgress.map((d) => {
-                      const heightPct = maxWeeklyAnswered > 0
-                        ? Math.max(4, Math.round((d.answered / maxWeeklyAnswered) * 100))
-                        : 4;
-                      const isToday = d.date === new Date().toISOString().split('T')[0];
-                      return (
-                        <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 group" title={`${d.day}: ${d.answered} questões`}>
-                          <div className="w-full flex-1 flex items-end">
-                            <div
-                              className="w-full rounded-t-md transition-all duration-500"
-                              style={{
-                                height: `${heightPct}%`,
-                                minHeight: '4px',
-                                background: d.answered > 0
-                                  ? isToday
-                                    ? 'linear-gradient(180deg, #34d399, #10b981)'
-                                    : 'linear-gradient(180deg, #059669cc, #065f46cc)'
-                                  : 'rgba(255,255,255,0.04)',
-                                boxShadow: d.answered > 0 ? '0 0 8px rgba(16,185,129,0.3)' : 'none',
-                              }}
-                            />
-                          </div>
-                          <span className={`text-[10px] font-bold ${isToday ? 'text-emerald-400' : 'text-slate-600'}`}>
-                            {d.day}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-center h-28 text-slate-600 text-sm">
-                    Sem dados ainda
-                  </div>
-                )}
+                <div>
+                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">Membro há</p>
+                  <p className="text-sm font-bold text-white">{formatAccountAge()}</p>
+                </div>
               </div>
-
-              {/* Heatmap 30 dias */}
-              <div className="relative overflow-hidden glass-card p-5">
-                <div
-                  className="absolute top-0 left-0 right-0 h-px pointer-events-none divider-gradient"
-                />
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--cyan-500)]/10 flex items-center justify-center">
-                    <Flame size={15} className="text-[var(--cyan-400)]" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-[var(--fg)] text-sm">Heatmap de Atividade</h3>
-                    <p className="text-[11px] text-slate-500">Últimos 30 dias</p>
-                  </div>
+              <div className="p-5 rounded-2xl flex items-center gap-4" style={{
+                background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
+                border: '1px solid rgba(74,124,58,0.12)'
+              }}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
+                  <MapPin className="w-5 h-5 text-[#4A7C3A]" />
                 </div>
-
-                {/* Grade 30 dias — 5 semanas × 7 dias */}
-                <div className="overflow-x-auto">
-                  <div className="flex gap-1.5">
-                    {Array.from({ length: 5 }, (_, weekIdx) => (
-                      <div key={weekIdx} className="flex flex-col gap-1.5">
-                        {Array.from({ length: 7 }, (_, dayIdx) => {
-                          const idx = weekIdx * 7 + dayIdx;
-                          const day = profile.activityLog[idx];
-                          if (!day) return <div key={dayIdx} className="w-5 h-5 rounded-sm" style={{ background: 'transparent' }} />;
-                          const q = day.questionsAnswered ?? 0;
-                          // intensidade por questões respondidas
-                          let opacity = 0.08;
-                          if (q >= 30) opacity = 1;
-                          else if (q >= 15) opacity = 0.75;
-                          else if (q >= 5) opacity = 0.5;
-                          else if (q >= 1) opacity = 0.3;
-                          return (
-                            <div
-                              key={dayIdx}
-                              className="w-5 h-5 rounded-sm cursor-help transition-transform hover:scale-125"
-                              style={{
-                                background: day.completed
-                                  ? `rgba(16,185,129,${opacity})`
-                                  : 'rgba(255,255,255,0.04)',
-                                boxShadow: day.completed && q >= 5
-                                  ? `0 0 6px rgba(16,185,129,${opacity * 0.6})`
-                                  : 'none',
-                                border: day.completed
-                                  ? `1px solid rgba(16,185,129,${opacity * 0.5})`
-                                  : '1px solid rgba(255,255,255,0.05)',
-                              }}
-                              title={`${day.date}: ${q > 0 ? `${q} questões` : 'Sem atividade'}`}
-                            />
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Legenda */}
-                <div className="flex items-center gap-2 mt-4 text-[10px] text-slate-600">
-                  <span>Menos</span>
-                  {[0.08, 0.3, 0.5, 0.75, 1].map((op) => (
-                    <div
-                      key={op}
-                      className="w-3.5 h-3.5 rounded-sm"
-                      style={{ background: `rgba(16,185,129,${op})` }}
-                    />
-                  ))}
-                  <span>Mais</span>
+                <div>
+                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">Localização</p>
+                  <p className="text-sm font-bold text-white">{profile.location || 'Não definida'}</p>
                 </div>
               </div>
             </div>
 
-            {/* ── Desempenho por disciplina ── */}
-            {byDisciplina.length > 0 && (() => {
-              const totalAnswered  = byDisciplina.reduce((s, d) => s + d.answered, 0);
-              const totalCorrect   = byDisciplina.reduce((s, d) => s + d.correct, 0);
-              const overallAccuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
-              const bestDisc = [...byDisciplina].sort((a, b) => b.accuracy - a.accuracy)[0];
-
-              return (
-                <div
-                  className="relative overflow-hidden rounded-3xl p-6"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.55) 100%)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    boxShadow: '0 12px 40px -16px rgba(0,0,0,0.6)',
-                  }}
-                >
-                  {/* Linha de gradiente no topo */}
-                  <div
-                    className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-                    style={{ background: 'linear-gradient(90deg, transparent, #10b981, #06b6d4, #8b5cf6, transparent)' }}
-                  />
-
-                  {/* Glow accent superior direito */}
-                  <div
-                    className="absolute -top-20 -right-20 w-56 h-56 rounded-full blur-3xl opacity-20 pointer-events-none"
-                    style={{ background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }}
-                  />
-
-                  {/* Header com 3 métricas agregadas */}
-                  <div className="relative flex items-start justify-between gap-4 mb-6 flex-wrap">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                        style={{
-                          background: 'linear-gradient(135deg, rgba(6,182,212,0.20), rgba(139,92,246,0.10))',
-                          border: '1px solid rgba(6,182,212,0.25)',
-                          boxShadow: '0 0 20px -4px rgba(6,182,212,0.30)',
-                        }}
-                      >
-                        <TrendingUp size={20} className="text-cyan-400" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-black text-white text-base leading-tight">Desempenho por disciplina</h3>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Mapa de domínio das suas matérias</p>
-                      </div>
-                    </div>
-
-                    {/* Métricas resumo */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <div
-                        className="px-3 py-1.5 rounded-xl flex items-center gap-2"
-                        style={{ background: 'rgba(6,182,212,0.08)', border: '1px solid rgba(6,182,212,0.20)' }}
-                      >
-                        <Target size={11} className="text-cyan-400" />
-                        <div className="text-right">
-                          <p className="text-[9px] uppercase font-bold text-slate-500 tracking-widest leading-none">Média</p>
-                          <p className="text-sm font-black tabular-nums leading-tight" style={{ color: accuracyColor(overallAccuracy) }}>
-                            {overallAccuracy}%
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        className="px-3 py-1.5 rounded-xl flex items-center gap-2"
-                        style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.20)' }}
-                      >
-                        <BookOpen size={11} className="text-violet-400" />
-                        <div className="text-right">
-                          <p className="text-[9px] uppercase font-bold text-slate-500 tracking-widest leading-none">Disciplinas</p>
-                          <p className="text-sm font-black tabular-nums text-white leading-tight">{byDisciplina.length}</p>
-                        </div>
-                      </div>
-                    </div>
+            {/* ── Desempenho por Disciplina ── */}
+            {byDisciplina.length > 0 && (
+              <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl p-6" style={{
+                background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
+                border: '1px solid rgba(74,124,58,0.15)',
+                transitionDelay: '400ms'
+              }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
+                    <BookOpen className="w-5 h-5 text-[#4A7C3A]" />
                   </div>
+                  <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Desempenho por Disciplina</h3>
+                </div>
 
-                  {/* Destaque "Top disciplina" */}
-                  {bestDisc && bestDisc.accuracy >= 70 && (() => {
-                    const tier = getMasteryTier(bestDisc.accuracy);
+                <div className="space-y-3">
+                  {byDisciplina.sort((a, b) => b.answered - a.answered).slice(0, 6).map((d) => {
+                    const tier = getMasteryTier(d.accuracy);
+                    const volumePct = (d.answered / maxDisciplinaAnswered) * 100;
                     return (
-                      <div
-                        className="mb-5 px-4 py-3 rounded-2xl flex items-center gap-3"
-                        style={{
-                          background: `linear-gradient(135deg, ${tier.color}18, ${tier.accent}05)`,
-                          border: `1px solid ${tier.color}30`,
-                        }}
-                      >
-                        <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ background: `${tier.color}22`, border: `1px solid ${tier.color}40` }}
-                        >
-                          <tier.Icon size={16} style={{ color: tier.color }} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[10px] uppercase font-bold tracking-widest" style={{ color: tier.color }}>
-                            Sua matéria mais forte
-                          </p>
-                          <p className="text-sm font-bold text-white truncate">{formatDisciplina(bestDisc.disciplina)}</p>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-xl font-black tabular-nums" style={{ color: tier.color }}>{bestDisc.accuracy}%</p>
-                          <p className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">{tier.label}</p>
+                      <div key={d.disciplina} className="group p-4 rounded-xl transition-all hover:bg-[#2D5016]/10" style={{
+                        border: '1px solid rgba(74,124,58,0.08)'
+                      }}>
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{
+                            background: `${tier.color}15`,
+                            border: `1px solid ${tier.color}30`
+                          }}>
+                            <tier.Icon size={16} style={{ color: tier.color }} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2 mb-1">
+                              <p className="text-sm font-bold text-white truncate">{formatDisciplina(d.disciplina)}</p>
+                              <div className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-md" style={{
+                                background: `${tier.color}15`,
+                                border: `1px solid ${tier.color}30`
+                              }}>
+                                <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: tier.color }}>
+                                  {tier.label}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 text-[11px] text-[#8FB078]/50 mb-2">
+                              <span><span className="font-bold text-[#8FB078] tabular-nums">{d.answered}</span> resp.</span>
+                              <span className="text-[#2D5016]">·</span>
+                              <span><span className="font-bold tabular-nums" style={{ color: tier.accent }}>{d.correct}</span> acertos</span>
+                              <span className="text-[#2D5016]">·</span>
+                              <span className="font-bold tabular-nums" style={{ color: tier.color }}>{d.accuracy}%</span>
+                            </div>
+                            <div className="relative h-1.5 bg-[#0A0F0D] rounded-full overflow-hidden">
+                              <div className="absolute inset-y-0 left-0 rounded-full transition-all duration-700" style={{
+                                width: `${volumePct}%`,
+                                background: `linear-gradient(90deg, ${tier.color}, ${tier.accent})`,
+                                boxShadow: `0 0 8px ${tier.glow}`
+                              }} />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     );
-                  })()}
-
-                  {/* Grid de cards por disciplina */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 relative">
-                    {byDisciplina.map((d) => {
-                      const tier = getMasteryTier(d.accuracy);
-                      const ringProgress = Math.max(0, Math.min(100, d.accuracy));
-                      const volumePct = Math.max(4, Math.round((d.answered / maxDisciplinaAnswered) * 100));
-                      // SVG ring math
-                      const radius = 22;
-                      const circumference = 2 * Math.PI * radius;
-                      const dashOffset = circumference - (ringProgress / 100) * circumference;
-
-                      return (
-                        <div
-                          key={d.disciplina}
-                          className="relative group rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 overflow-hidden"
-                          style={{
-                            background: 'linear-gradient(135deg, rgba(30,41,59,0.55), rgba(15,23,42,0.30))',
-                            border: '1px solid rgba(255,255,255,0.06)',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.borderColor = `${tier.color}55`;
-                            e.currentTarget.style.boxShadow = `0 12px 30px -12px ${tier.glow}, 0 0 0 1px ${tier.color}22`;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)';
-                            e.currentTarget.style.boxShadow = 'none';
-                          }}
-                        >
-                          {/* Glow lateral subtle por tier */}
-                          <div
-                            className="absolute -left-8 top-1/2 -translate-y-1/2 w-20 h-20 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-40 transition-opacity"
-                            style={{ background: tier.color }}
-                          />
-
-                          <div className="relative flex items-center gap-3">
-                            {/* Anel de progresso */}
-                            <div className="relative shrink-0">
-                              <svg width="56" height="56" viewBox="0 0 56 56" className="transform -rotate-90">
-                                <circle
-                                  cx="28" cy="28" r={radius}
-                                  fill="none"
-                                  stroke="rgba(255,255,255,0.06)"
-                                  strokeWidth="4"
-                                />
-                                <circle
-                                  cx="28" cy="28" r={radius}
-                                  fill="none"
-                                  stroke={tier.color}
-                                  strokeWidth="4"
-                                  strokeLinecap="round"
-                                  strokeDasharray={circumference}
-                                  strokeDashoffset={dashOffset}
-                                  style={{
-                                    transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1)',
-                                    filter: `drop-shadow(0 0 4px ${tier.glow})`,
-                                  }}
-                                />
-                              </svg>
-                              {/* Texto centro do anel */}
-                              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-sm font-black tabular-nums leading-none" style={{ color: tier.color }}>
-                                  {d.accuracy}
-                                </span>
-                                <span className="text-[7px] font-bold text-slate-500 uppercase tracking-widest leading-none mt-0.5">%</span>
-                              </div>
-                            </div>
-
-                            {/* Info à direita */}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2 mb-1">
-                                <p className="text-sm font-bold text-white truncate leading-tight">
-                                  {formatDisciplina(d.disciplina)}
-                                </p>
-                                <div
-                                  className="shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded-md"
-                                  style={{
-                                    background: `${tier.color}15`,
-                                    border: `1px solid ${tier.color}30`,
-                                  }}
-                                  title={tier.label}
-                                >
-                                  <tier.Icon size={9} style={{ color: tier.color }} />
-                                  <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: tier.color }}>
-                                    {tier.label}
-                                  </span>
-                                </div>
-                              </div>
-
-                              {/* Linha de stats */}
-                              <div className="flex items-center gap-3 text-[11px] text-slate-500 mb-2">
-                                <span><span className="font-bold text-slate-300 tabular-nums">{d.answered}</span> resp.</span>
-                                <span className="text-slate-700">·</span>
-                                <span><span className="font-bold tabular-nums" style={{ color: tier.accent }}>{d.correct}</span> acertos</span>
-                              </div>
-
-                              {/* Barra de volume relativo */}
-                              <div className="relative h-1 bg-white/5 rounded-full overflow-hidden">
-                                <div
-                                  className="absolute inset-y-0 left-0 rounded-full transition-all duration-700"
-                                  style={{
-                                    width: `${volumePct}%`,
-                                    background: `linear-gradient(90deg, ${tier.color}, ${tier.accent})`,
-                                    boxShadow: `0 0 6px ${tier.glow}`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Legenda de tiers */}
-                  <div className="mt-5 pt-4 flex items-center justify-center gap-3 flex-wrap" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                    {[
-                      { label: 'Domínio',     min: '85%+', color: '#10b981' },
-                      { label: 'Avançado',    min: '70%+', color: '#06b6d4' },
-                      { label: 'Em evolução', min: '55%+', color: '#eab308' },
-                      { label: 'Foco aqui',   min: '<55%', color: '#f43f5e' },
-                    ].map((t) => (
-                      <div key={t.label} className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 6px ${t.color}88` }} />
-                        <span className="text-[10px] font-semibold text-slate-500">
-                          {t.label} <span className="text-slate-600 font-normal">({t.min})</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                  })}
                 </div>
-              );
-            })()}
+
+                <div className="mt-5 pt-4 flex items-center justify-center gap-4 flex-wrap border-t border-[#2D5016]/20">
+                  {[
+                    { label: 'Domínio', min: '85%+', color: '#4A7C3A' },
+                    { label: 'Avançado', min: '70%+', color: '#2D5016' },
+                    { label: 'Em evolução', min: '55%+', color: '#C9A961' },
+                    { label: 'Foco aqui', min: '<55%', color: '#B85C3A' },
+                  ].map((t) => (
+                    <div key={t.label} className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 6px ${t.color}88` }} />
+                      <span className="text-[10px] font-semibold text-[#8FB078]/50">
+                        {t.label} <span className="text-[#8FB078]/30 font-normal">({t.min})</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* ── Medalhas ── */}
-            <div className="relative overflow-hidden glass-card p-5">
-              <div
-                className="absolute top-0 left-0 right-0 h-px pointer-events-none divider-gradient"
-              />
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-yellow-500/10 flex items-center justify-center">
-                    <Award size={15} className="text-yellow-400" />
+            <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl p-6" style={{
+              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
+              border: '1px solid rgba(74,124,58,0.15)',
+              transitionDelay: '500ms'
+            }}>
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#C9A961]/10 border border-[#C9A961]/20">
+                    <Award size={18} className="text-[#C9A961]" />
                   </div>
-                  <h3 className="font-bold text-[var(--fg)]">Medalhas</h3>
+                  <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Medalhas</h3>
                 </div>
-                <span className="text-xs font-bold text-slate-500 bg-slate-800/60 border border-white/5 rounded-full px-2.5 py-1">
+                <span className="text-xs font-bold text-[#8FB078]/50 bg-[#2D5016]/20 border border-[#2D5016]/30 rounded-full px-3 py-1">
                   {profile.medals} / {profile.totalMedals} desbloqueadas
                 </span>
               </div>
 
-              {/* Filtro por categoria */}
-              <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
+              <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                    className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                       activeCategory === cat
-                        ? 'badge-neon emerald'
-                        : 'bg-slate-800/60 text-slate-400 border border-white/5 hover:text-slate-200 hover:border-white/10'
+                        ? 'bg-[#4A7C3A] text-[#0A0F0D]'
+                        : 'bg-[#2D5016]/20 text-[#8FB078]/60 border border-[#2D5016]/30 hover:text-[#8FB078] hover:border-[#4A7C3A]/40'
                     }`}
                   >
                     {cat}
@@ -1086,36 +655,34 @@ export default function ProfilePage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {filteredMedals.map((m) => {
                   const ts = TIER_STYLE[m.tier];
                   return (
                     <div
                       key={m.id}
                       title={m.description}
-                      className="relative flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all overflow-hidden"
+                      className="relative flex items-center gap-3 rounded-xl border px-4 py-3 transition-all overflow-hidden"
                       style={{
-                        background: m.unlocked ? TIER_GRADIENT[m.tier] : 'rgba(30,41,59,0.3)',
-                        borderColor: m.unlocked
-                          ? ts.border.replace('border-', '').replace('/60', '').replace('amber-700', 'rgba(180,83,9,0.6)').replace('slate-400', 'rgba(148,163,184,0.5)').replace('yellow-500', 'rgba(234,179,8,0.5)').replace('violet-400', 'rgba(167,139,250,0.5)')
-                          : 'rgba(71,85,105,0.3)',
-                        opacity: m.unlocked ? 1 : 0.45,
-                        boxShadow: m.unlocked ? `0 0 12px ${TIER_GLOW[m.tier]}` : 'none',
+                        background: m.unlocked ? TIER_GRADIENT[m.tier] : 'rgba(17,26,20,0.5)',
+                        borderColor: m.unlocked ? 'rgba(74,124,58,0.3)' : 'rgba(45,80,22,0.2)',
+                        opacity: m.unlocked ? 1 : 0.5,
+                        boxShadow: m.unlocked ? `0 0 12px ${TIER_GLOW[m.tier]}` : 'none'
                       }}
                     >
                       <span className={`text-2xl shrink-0 ${m.unlocked ? '' : 'grayscale opacity-40'}`}>
                         {m.icon}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-xs font-bold leading-tight truncate ${m.unlocked ? ts.text : 'text-slate-600'}`}>
+                        <p className={`text-xs font-bold leading-tight truncate ${m.unlocked ? 'text-white' : 'text-[#8FB078]/40'}`}>
                           {m.label}
                         </p>
-                        <p className="text-[10px] text-slate-600 capitalize">{ts.label}</p>
+                        <p className="text-[10px] text-[#8FB078]/40 capitalize">{ts.label}</p>
                       </div>
                       {m.unlocked ? (
-                        <span className={`text-xs font-black shrink-0 ${ts.text}`}>✓</span>
+                        <span className="text-xs font-black shrink-0 text-[#4A7C3A]">✓</span>
                       ) : (
-                        <Lock className="w-3.5 h-3.5 shrink-0 text-slate-700" />
+                        <Lock className="w-3.5 h-3.5 shrink-0 text-[#2D5016]/50" />
                       )}
                     </div>
                   );
@@ -1149,11 +716,11 @@ export default function ProfilePage() {
         onClose={() => setIsAddFriendsOpen(false)}
       />
 
-      {/* Popup de Amigos (lista compacta) */}
+      {/* Popup de Amigos */}
       {isFriendsPopupOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(2,6,23,0.85)', backdropFilter: 'blur(8px)' }}
+          style={{ background: 'rgba(10,15,13,0.9)', backdropFilter: 'blur(8px)' }}
           role="dialog"
           aria-modal="true"
           aria-label="Amigos"
@@ -1168,56 +735,38 @@ export default function ProfilePage() {
           <div
             className="relative w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden rounded-2xl"
             style={{
-              background: 'linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(15,23,42,0.88) 100%)',
-              border: '1px solid rgba(255,255,255,0.10)',
+              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
+              border: '1px solid rgba(74,124,58,0.2)',
               boxShadow: '0 20px 60px -12px rgba(0,0,0,0.7)',
-              animation: 'friendsPopupEnter 0.2s ease-out',
+              animation: 'friendsPopupEnter 0.2s ease-out'
             }}
           >
-            <div
-              className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-              style={{ background: 'linear-gradient(90deg, transparent, #22d3ee, #3b82f6, transparent)' }}
-            />
-
-            {/* Header */}
-            <div className="shrink-0 flex items-center gap-3 px-5 pt-5 pb-4 border-b border-white/8">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(34,211,238,0.20), rgba(59,130,246,0.10))',
-                  border: '1px solid rgba(34,211,238,0.30)',
-                }}
-              >
-                <Users size={16} className="text-cyan-300" strokeWidth={2.2} />
+            <div className="shrink-0 flex items-center gap-3 px-5 pt-5 pb-4 border-b border-[#2D5016]/20">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#2D5016]/20 border border-[#2D5016]/30">
+                <Users size={16} className="text-[#4A7C3A]" strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-black text-white text-base leading-tight">Seus amigos</h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#8FB078]/50">
                   {friendsCount === null ? '…' : `${friendsCount} ${friendsCount === 1 ? 'pessoa' : 'pessoas'}`}
                 </p>
               </div>
               <button
                 onClick={() => { setIsFriendsPopupOpen(false); setIsAddFriendsOpen(true); }}
-                className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition"
-                style={{
-                  background: 'linear-gradient(135deg, #22d3ee, #3b82f6)',
-                  color: '#020617',
-                }}
-                title="Encontrar amigos"
+                className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#4A7C3A] text-[#0A0F0D] hover:bg-[#8FB078]"
               >
                 <span className="text-base leading-none font-black">+</span>
                 <span className="hidden sm:inline">Encontrar</span>
               </button>
               <button
                 onClick={() => setIsFriendsPopupOpen(false)}
-                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-white hover:bg-white/5 transition"
+                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[#8FB078]/50 hover:text-white hover:bg-[#2D5016]/20 transition"
                 aria-label="Fechar"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Lista */}
             <div className="overflow-y-auto px-4 py-4">
               <FriendRequests
                 onViewProfile={(username) => {
@@ -1233,6 +782,22 @@ export default function ProfilePage() {
         username={viewingFriend}
         onClose={() => setViewingFriend(null)}
       />
+
+      {/* Estilos globais para animações */}
+      <style>{`
+        .profile-animate-visible {
+          opacity: 1 !important;
+          transform: translateY(0) !important;
+        }
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        .animate-shimmer {
+          animation: shimmer 2s ease-in-out infinite;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+      `}</style>
     </div>
   );
 }
