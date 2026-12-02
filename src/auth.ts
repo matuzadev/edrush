@@ -150,7 +150,7 @@ export const authOptions: NextAuthOptions = {
               id: userId,
               email,
               nome: user.name || profile?.name || email.split('@')[0],
-              foto_url: user.image || profile?.picture || null,
+              foto_url: user.image || (profile as Record<string, unknown>)?.picture as string | null || null,
               provider: 'google',
               criado_em: now,
               atualizado_em: now,
@@ -206,10 +206,10 @@ export const authOptions: NextAuthOptions = {
       // Verificar se token foi revogado
       if (token.jti) {
         try {
-          const rs = await lsClient.execute({
-            sql: 'SELECT 1 FROM revoked_tokens WHERE jti = ? LIMIT 1',
-            args: [token.jti],
-          });
+          const rs = await lsClient.execute(
+            'SELECT 1 FROM revoked_tokens WHERE jti = ? LIMIT 1',
+            [String(token.jti)],
+          );
           if (rs.rows.length > 0) {
             throw new Error('Token revoked');
           }

@@ -10,7 +10,7 @@ const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 // username está livre. Anônimo MAS protegido por rate-limit estrito + regex
 // rígida para impedir enumeração em massa da base de usernames.
 export async function GET(req: NextRequest) {
-  const limited = strictRateLimit(req);
+  const limited = await strictRateLimit(req);
   if (limited) return limited;
 
   const username = req.nextUrl.searchParams.get('username')?.trim().toLowerCase();

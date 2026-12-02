@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
 // POST /api/messages
 // Body: { receiverId, content, type?, payload? }
 export async function POST(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);

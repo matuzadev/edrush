@@ -7,7 +7,7 @@ import { and, eq, inArray, like, ne, or } from 'drizzle-orm';
 import { rateLimit } from '@/lib/rate-limit';
 
 export async function GET(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);

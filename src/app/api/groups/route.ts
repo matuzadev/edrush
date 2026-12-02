@@ -77,7 +77,7 @@ function rowToListItem(row: GroupRow, currentUserId: string | null): GroupListIt
 
 // ─── GET ───────────────────────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);
@@ -172,7 +172,7 @@ export async function GET(req: NextRequest) {
 
 // ─── POST ──────────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);

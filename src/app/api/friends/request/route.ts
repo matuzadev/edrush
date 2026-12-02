@@ -8,7 +8,7 @@ import { createNotification } from '@/lib/notifications';
 import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);

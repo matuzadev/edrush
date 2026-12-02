@@ -17,7 +17,7 @@ import { rateLimit } from '@/lib/rate-limit';
  * 4. Descomentar as linhas de salvamento no banco e envio de email abaixo
  */
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request);
+  const limited = await rateLimit(request);
   if (limited) return limited;
 
   try {

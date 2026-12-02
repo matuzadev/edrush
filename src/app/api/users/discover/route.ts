@@ -20,7 +20,7 @@ interface DiscoverUser {
 }
 
 export async function GET(req: NextRequest) {
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const session = await getServerSession(authOptions);

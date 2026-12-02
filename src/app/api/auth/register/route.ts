@@ -11,7 +11,7 @@ import crypto from 'crypto';
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
 export async function POST(req: NextRequest) {
-  const limited = strictRateLimit(req);
+  const limited = await strictRateLimit(req);
   if (limited) return limited;
 
   try {
