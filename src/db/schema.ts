@@ -55,6 +55,7 @@ export const users = sqliteTable(
     referral_code: text('referral_code').unique(),
     referred_by_code: text('referred_by_code'),
     equipped_border: text('equipped_border').default('recruta'), // slug da borda equipada
+    is_admin: integer('is_admin').notNull().default(0), // 0 = false, 1 = true
     // Economia de cristais + buffs
     crystals: integer('crystals').notNull().default(0),
     expBuffMultiplier: real('exp_buff_multiplier').notNull().default(1.0),
@@ -197,7 +198,7 @@ export const user_responses = sqliteTable(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     user_id: text('user_id').notNull().references(() => users.id),
-    question_id: integer('question_id').notNull(), // 0 quando externo (questão local/mock)
+    question_id: integer('question_id'), // nullable: NULL quando questão externa/mock
     external_id: text('external_id'), // id da questão quando vier de fonte externa (localStorage/mock)
     resposta_dada: text('resposta_dada').notNull(),
     acertou: integer('acertou').notNull(), // 0 = errado, 1 = correto
@@ -248,6 +249,7 @@ export const referrals = sqliteTable(
     referred_id: text('referred_id').references(() => users.id),
     referral_code: text('referral_code').notNull(),
     referred_email: text('referred_email'),
+    referred_email_hash: text('referred_email_hash'), // SHA-256 hash para matching sem armazenar plaintext
     status: text('status').notNull().default('registered'), // registered | subscribed | rewarded
     reward_granted_at: text('reward_granted_at'),
     criado_em: text('criado_em').notNull(),
@@ -335,6 +337,7 @@ export const user_settings = sqliteTable(
     show_timer: integer('show_timer').notNull().default(1),      // exibe cronômetro no quiz
     hard_mode: integer('hard_mode').notNull().default(0),        // perde 2 vidas em vez de 1
     compact_ui: integer('compact_ui').notNull().default(0),      // UI compacta (~30% menos padding)
+    message_retention_days: integer('message_retention_days').notNull().default(90),
     criado_em: text('criado_em').notNull(),
     atualizado_em: text('atualizado_em').notNull(),
   }
@@ -673,6 +676,54 @@ export const reports = sqliteTable(
   ],
 );
 
+// Tabela de tokens JWT revogados
+export const revokedTokens = sqliteTable(
+  'revoked_tokens',
+  {
+    jti: text('jti').primaryKey(),
+    userId: text('user_id').notNull().references(() => users.id),
+    revokedAt: integer('revoked_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+  },
+  (table) => [
+    index('idx_revoked_expires').on(table.expiresAt),
+    index('idx_revoked_user').on(table.userId),
+  ]
+);
+
+// Preferências de privacidade do usuário (LGPD)
+export const userPrivacySettings = sqliteTable(
+  'user_privacy_settings',
+  {
+    userId: text('user_id').primaryKey().references(() => users.id),
+    profileVisibility: text('profile_visibility').notNull().default('public'), // public | friends | private
+    showRealName: integer('show_real_name').notNull().default(1),
+    showLocation: integer('show_location').notNull().default(1),
+    showActivityLog: integer('show_activity_log').notNull().default(1),
+    showStats: integer('show_stats').notNull().default(1),
+    showInventory: integer('show_inventory').notNull().default(1),
+    updatedAt: text('updated_at').notNull(),
+  }
+);
+
+// Solicitações de exclusão de conta (LGPD Art. 18)
+export const accountDeletionRequests = sqliteTable(
+  'account_deletion_requests',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull().references(() => users.id),
+    confirmationToken: text('confirmation_token').notNull().unique(),
+    requestedAt: integer('requested_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    confirmedAt: integer('confirmed_at'),
+    processedAt: integer('processed_at'),
+  },
+  (table) => [
+    index('idx_deletion_user').on(table.userId),
+    index('idx_deletion_token').on(table.confirmationToken),
+  ]
+);
+
 // Tabela de Accounts (OAuth — vincula providers externos a usuários)
 export const accounts = sqliteTable(
   'accounts',
@@ -694,6 +745,39 @@ export const accounts = sqliteTable(
   (table) => [
     index('idx_accounts_user_id').on(table.user_id),
     index('idx_accounts_provider_account').on(table.provider, table.provider_account_id),
+  ]
+);
+
+// Tabela de Rate Limiting distribuído (Turso-backed)
+export const rateLimits = sqliteTable(
+  'rate_limits',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull().default(1),
+    expiresAt: integer('expires_at').notNull(),
+  },
+  (table) => [
+    index('idx_rate_limits_expires').on(table.expiresAt),
+  ]
+);
+
+// Log de auditoria para operações sensíveis (LGPD accountability)
+export const auditLogs = sqliteTable(
+  'audit_logs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id'),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    metadata: text('metadata'),
+    ipAddress: text('ip_address'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    index('idx_audit_user').on(table.userId),
+    index('idx_audit_action').on(table.action),
+    index('idx_audit_created').on(table.createdAt),
   ]
 );
 

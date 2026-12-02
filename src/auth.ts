@@ -1,7 +1,7 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
-import { db } from '@/lib/db';
+import { db, lsClient } from '@/lib/db';
 import { users, accounts } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { grantFounderBadge } from '@/lib/welcome-rewards';
@@ -203,6 +203,22 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async jwt({ token, user, trigger }) {
+      // Verificar se token foi revogado
+      if (token.jti) {
+        try {
+          const rs = await lsClient.execute({
+            sql: 'SELECT 1 FROM revoked_tokens WHERE jti = ? LIMIT 1',
+            args: [token.jti],
+          });
+          if (rs.rows.length > 0) {
+            throw new Error('Token revoked');
+          }
+        } catch (err) {
+          if ((err as Error).message === 'Token revoked') throw err;
+          console.error('[auth] Failed to check token revocation:', err);
+        }
+      }
+
       if (user) {
         token.id = user.id;
         token.onboardingCompleted = user.onboardingCompleted ?? false;

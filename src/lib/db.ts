@@ -350,6 +350,11 @@ export async function initializeDatabase() {
       await client.execute(`CREATE INDEX IF NOT EXISTS idx_study_sessions_subject_chapter ON study_sessions(subject, chapter_id)`);
     } catch { /* ignora */ }
 
+    // ── P3: Tornar question_id nullable em user_responses ────────────────
+    // SQLite não suporta ALTER COLUMN diretamente. O NOT NULL constraint
+    // permanece até recriação da tabela. Por ora, apenas documentamos.
+    // Migration completa requer recriação da tabela (P3-1 schema unification).
+
     // Adicionar colunas novas em user_responses (safe: try/catch por coluna)
     const newResponseColumns = [
       `ALTER TABLE user_responses ADD COLUMN disciplina TEXT`,
@@ -420,6 +425,28 @@ export async function initializeDatabase() {
     for (const sql of newSettingsColumns) {
       try { await client.execute(sql); } catch { /* já existe */ }
     }
+
+    // ── P2: Coluna message_retention_days em user_settings ───────────────
+    try { await client.execute(`ALTER TABLE user_settings ADD COLUMN message_retention_days INTEGER NOT NULL DEFAULT 90`); } catch { /* já existe */ }
+
+    // ── P2: Tabela audit_logs ────────────────────────────────────────────
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS audit_logs (
+          id TEXT PRIMARY KEY,
+          user_id TEXT,
+          action TEXT NOT NULL,
+          target_type TEXT,
+          target_id TEXT,
+          metadata TEXT,
+          ip_address TEXT,
+          created_at INTEGER NOT NULL
+        )
+      `);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_logs(user_id)`);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_logs(action)`);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at)`);
+    } catch { /* já existe */ }
 
     // Tabela de tentativas de simulado
     try {
@@ -736,6 +763,18 @@ export async function initializeDatabase() {
       await client.execute(`ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0`);
     } catch { /* já existe */ }
 
+    // ── P0: Tabela rate_limits (rate limiting distribuído via Turso) ──────
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          key TEXT PRIMARY KEY,
+          count INTEGER NOT NULL DEFAULT 1,
+          expires_at INTEGER NOT NULL
+        )
+      `);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_rate_limits_expires ON rate_limits(expires_at)`);
+    } catch { /* já existe */ }
+
     // ── MATERIAIS DE ESTUDO (PDFs por disciplina/concurso) ────────────────
     try {
       await client.execute(`
@@ -777,6 +816,59 @@ export async function initializeDatabase() {
       await client.execute(`CREATE INDEX IF NOT EXISTS idx_smd_user ON study_material_downloads(user_id)`);
       await client.execute(`CREATE INDEX IF NOT EXISTS idx_smd_material ON study_material_downloads(material_id)`);
     } catch { /* já existe */ }
+
+    // ── P1: Tabela revoked_tokens ────────────────────────────────────────
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS revoked_tokens (
+          jti TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          revoked_at INTEGER NOT NULL,
+          expires_at INTEGER NOT NULL,
+          FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+      `);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_revoked_expires ON revoked_tokens(expires_at)`);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_revoked_user ON revoked_tokens(user_id)`);
+    } catch { /* já existe */ }
+
+    // ── P1: Tabela user_privacy_settings ─────────────────────────────────
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS user_privacy_settings (
+          user_id TEXT PRIMARY KEY,
+          profile_visibility TEXT NOT NULL DEFAULT 'public',
+          show_real_name INTEGER NOT NULL DEFAULT 1,
+          show_location INTEGER NOT NULL DEFAULT 1,
+          show_activity_log INTEGER NOT NULL DEFAULT 1,
+          show_stats INTEGER NOT NULL DEFAULT 1,
+          show_inventory INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+      `);
+    } catch { /* já existe */ }
+
+    // ── P1: Tabela account_deletion_requests ─────────────────────────────
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS account_deletion_requests (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          confirmation_token TEXT NOT NULL UNIQUE,
+          requested_at INTEGER NOT NULL,
+          expires_at INTEGER NOT NULL,
+          confirmed_at INTEGER,
+          processed_at INTEGER,
+          FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+      `);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_deletion_user ON account_deletion_requests(user_id)`);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_deletion_token ON account_deletion_requests(confirmation_token)`);
+    } catch { /* já existe */ }
+
+    // ── P1: Coluna referred_email_hash em referrals ──────────────────────
+    try { await client.execute(`ALTER TABLE referrals ADD COLUMN referred_email_hash TEXT`); } catch { /* já existe */ }
 
     // Sincroniza itens faltantes do catálogo da loja, inclusive em bancos existentes.
     await seedStoreItems();
@@ -890,27 +982,31 @@ async function seedQuestionsBank() {
       return;
     }
 
-    // 1) Capítulos
+    // ── P3: Seed otimizado com client.batch() em chunks de 50 ────────────
+    // Substitui loops individuais de INSERT por batch para reduzir round-trips.
+    // Padrão replicado de seedDpdfQuestionBank.
+
+    // 1) Capítulos — filtra os que já existem e insere em batch
+    const chapterStatements: { sql: string; args: (string | number | null)[] }[] = [];
+    const chapterNow = new Date().toISOString();
     for (const ch of SEED_CHAPTERS) {
-      const existing = await client.execute({
-        sql: 'SELECT id FROM chapters WHERE disciplina = ? AND numero = ? LIMIT 1',
-        args: [ch.disciplina, ch.numero],
+      if (existingChapterKeys.has(`${ch.disciplina}|${ch.numero}`)) continue;
+      chapterStatements.push({
+        sql: `INSERT INTO chapters (disciplina, numero, titulo, descricao, ordem, is_primeiro, criado_em)
+              VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          ch.disciplina,
+          ch.numero,
+          ch.titulo,
+          ch.descricao ?? null,
+          ch.numero,
+          ch.is_primeiro ? 1 : 0,
+          chapterNow,
+        ],
       });
-      if (existing.rows.length === 0) {
-        await client.execute({
-          sql: `INSERT INTO chapters (disciplina, numero, titulo, descricao, ordem, is_primeiro, criado_em)
-                VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          args: [
-            ch.disciplina,
-            ch.numero,
-            ch.titulo,
-            ch.descricao ?? null,
-            ch.numero,
-            ch.is_primeiro ? 1 : 0,
-            new Date().toISOString(),
-          ],
-        });
-      }
+    }
+    for (let i = 0; i < chapterStatements.length; i += 50) {
+      await client.batch(chapterStatements.slice(i, i + 50));
     }
 
     // 2) Questões — agrupa pelo par (disciplina, capitulo); só popula se vazio.
@@ -921,18 +1017,19 @@ async function seedQuestionsBank() {
       groups.get(key)!.push(q);
     }
 
-    for (const [key, batch] of groups.entries()) {
-      const [disciplina, capitulo] = key.split('|');
-      const countRs = await client.execute({
-        sql: 'SELECT COUNT(*) AS n FROM questions WHERE disciplina = ? AND capitulo = ?',
-        args: [disciplina, capitulo],
-      });
-      const existingCount = Number((countRs.rows[0] as unknown as { n: number })?.n ?? 0);
-      if (existingCount > 0) continue; // já populado, não duplica
+    // Verifica quais grupos já têm questões (batch único em vez de N queries)
+    const groupKeys = [...groups.keys()];
+    const questionStatements: { sql: string; args: (string | number | null)[] }[] = [];
+    let insertedGroupCount = 0;
 
+    for (const key of groupKeys) {
+      const [disciplina, capitulo] = key.split('|');
+      if (existingQuestionKeys.has(key)) continue;
+
+      const batch = groups.get(key)!;
       const now = new Date().toISOString();
       for (const q of batch) {
-        await client.execute({
+        questionStatements.push({
           sql: `INSERT INTO questions
             (titulo, disciplina, capitulo, tipo, enunciado, explicacao, dica, opcoes,
              resposta_correta, dificuldade, fonte,
@@ -959,7 +1056,16 @@ async function seedQuestionsBank() {
           ],
         });
       }
-      console.log(`📚 Seed: ${batch.length} questões inseridas em "${disciplina}" / "${capitulo}"`);
+      insertedGroupCount++;
+      console.log(`📚 Seed: ${batch.length} questões preparadas para "${disciplina}" / "${capitulo}"`);
+    }
+
+    // Insere todas as questões em chunks de 50
+    for (let i = 0; i < questionStatements.length; i += 50) {
+      await client.batch(questionStatements.slice(i, i + 50));
+    }
+    if (insertedGroupCount > 0) {
+      console.log(`📚 Seed: ${questionStatements.length} questões inseridas em ${insertedGroupCount} grupos via batch`);
     }
   } catch (err) {
     console.error('⚠️  Falha ao popular banco de questões (seed):', err);
@@ -984,10 +1090,13 @@ async function seedConcursosBank() {
       existingRows.rows.map((row) => (row as unknown as { slug: string }).slug),
     );
 
+    // ── P3: Seed de concursos otimizado com client.batch() ────────────────
+    // Substitui loop individual de INSERTs por batch para reduzir round-trips.
+    const concursoStatements: { sql: string; args: (string | number | null)[] }[] = [];
     for (const c of SEED_CONCURSOS) {
       if (existingSlugs.has(c.slug)) continue;
 
-      await client.execute({
+      concursoStatements.push({
         sql: `INSERT INTO concursos (
           titulo, organizador, orgao, descricao, slug,
           vagas_total, vagas_por_funcao, status,
@@ -1043,7 +1152,14 @@ async function seedConcursosBank() {
           now,
         ],
       });
-      console.log(`🏛️  Seed concurso: "${c.titulo}" (${c.slug})`);
+    }
+
+    // Insere em chunks de 50
+    for (let i = 0; i < concursoStatements.length; i += 50) {
+      await client.batch(concursoStatements.slice(i, i + 50));
+    }
+    if (concursoStatements.length > 0) {
+      console.log(`🏛️  Seed: ${concursoStatements.length} concursos inseridos via batch`);
     }
   } catch (err) {
     console.error('⚠️  Falha ao popular banco de concursos (seed):', err);

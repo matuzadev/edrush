@@ -1,94 +1,109 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { lsClient } from '@/lib/db';
 
-// Armazenar requests por IP (em produção usar Redis)
-const requestCounts = new Map<string, { count: number; resetTime: number }>();
+const WINDOW_MS = 60_000; // 1 minute
+const MAX_REQUESTS = 100;
+const STRICT_WINDOW_MS = 300_000; // 5 minutes
+const STRICT_MAX = 5;
 
-const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minuto
-const RATE_LIMIT_MAX_REQUESTS = 100; // 100 requisições por minuto
+let cleanupCounter = 0;
 
-/**
- * Middleware de rate limiting por IP
- * Idealmente usar Redis em produção
- */
-export function rateLimit(request: NextRequest): null | NextResponse {
-  // Obter IP do cliente
-  const ip = request.headers.get('x-forwarded-for') ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
-
+async function checkRateLimit(
+  key: string,
+  windowMs: number,
+  maxRequests: number,
+  errorMessage: string,
+): Promise<null | NextResponse> {
   const now = Date.now();
-  const userLimit = requestCounts.get(ip);
+  const expiresAt = now + windowMs;
 
-  if (userLimit && now < userLimit.resetTime) {
-    // Dentro da janela de tempo
-    if (userLimit.count >= RATE_LIMIT_MAX_REQUESTS) {
-      // Limite excedido
-      return NextResponse.json(
-        { error: 'Muitas requisições. Tente novamente mais tarde.' },
-        { 
-          status: 429,
-          headers: {
-            'Retry-After': String(Math.ceil((userLimit.resetTime - now) / 1000)),
-          }
-        }
-      );
+  try {
+    // Periodic cleanup of expired entries (every 10 calls)
+    if (++cleanupCounter % 10 === 0) {
+      await lsClient.execute({
+        sql: 'DELETE FROM rate_limits WHERE expires_at < ?',
+        args: [now],
+      });
     }
-    userLimit.count++;
-  } else {
-    // Criar nova entrada
-    requestCounts.set(ip, {
-      count: 1,
-      resetTime: now + RATE_LIMIT_WINDOW,
+
+    // Check existing entry
+    const existing = await lsClient.execute({
+      sql: 'SELECT count, expires_at FROM rate_limits WHERE key = ?',
+      args: [key],
     });
-  }
 
-  // Limpar entradas antigas periodicamente
-  if (Math.random() < 0.01) {
-    for (const [key, value] of requestCounts.entries()) {
-      if (now >= value.resetTime) {
-        requestCounts.delete(key);
+    if (existing.rows.length > 0) {
+      const row = existing.rows[0] as unknown as { count: number; expires_at: number };
+
+      if (row.expires_at < now) {
+        // Window expired, reset counter
+        await lsClient.execute({
+          sql: 'UPDATE rate_limits SET count = 1, expires_at = ? WHERE key = ?',
+          args: [expiresAt, key],
+        });
+        return null;
       }
-    }
-  }
 
-  return null; // Prosseguir com o request
+      if (row.count >= maxRequests) {
+        const retryAfter = Math.ceil((row.expires_at - now) / 1000);
+        return NextResponse.json(
+          { error: errorMessage },
+          { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+        );
+      }
+
+      // Increment counter within active window
+      await lsClient.execute({
+        sql: 'UPDATE rate_limits SET count = count + 1 WHERE key = ?',
+        args: [key],
+      });
+      return null;
+    }
+
+    // New entry — first request in this window
+    await lsClient.execute({
+      sql: 'INSERT INTO rate_limits (key, count, expires_at) VALUES (?, 1, ?)',
+      args: [key, expiresAt],
+    });
+    return null;
+  } catch (err) {
+    console.error('[rate-limit] DB error, fail-open:', err);
+    return null; // Fail-open: never block users due to infra failure
+  }
+}
+
+function getClientIp(request: NextRequest): string {
+  return (
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown'
+  );
 }
 
 /**
- * Rate limiting mais agressivo para endpoints sensíveis
- * (ex: login, signup)
+ * Standard rate limiting: 100 requests per minute per IP.
+ * Backed by Turso for distributed consistency across Vercel serverless instances.
  */
-export function strictRateLimit(request: NextRequest): null | NextResponse {
-  const ip = request.headers.get('x-forwarded-for') ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
+export async function rateLimit(request: NextRequest): Promise<null | NextResponse> {
+  const ip = getClientIp(request);
+  return checkRateLimit(
+    `rl:${ip}`,
+    WINDOW_MS,
+    MAX_REQUESTS,
+    'Muitas requisições. Tente novamente mais tarde.',
+  );
+}
 
-  const key = `strict:${ip}`;
-  const now = Date.now();
-  const userLimit = requestCounts.get(key);
-
-  const MAX_ATTEMPTS = 5; // 5 tentativas
-  const WINDOW = 5 * 60 * 1000; // 5 minutos
-
-  if (userLimit && now < userLimit.resetTime) {
-    if (userLimit.count >= MAX_ATTEMPTS) {
-      return NextResponse.json(
-        { error: 'Muitas tentativas. Tente novamente em alguns minutos.' },
-        {
-          status: 429,
-          headers: {
-            'Retry-After': String(Math.ceil((userLimit.resetTime - now) / 1000)),
-          }
-        }
-      );
-    }
-    userLimit.count++;
-  } else {
-    requestCounts.set(key, {
-      count: 1,
-      resetTime: now + WINDOW,
-    });
-  }
-
-  return null;
+/**
+ * Strict rate limiting for sensitive endpoints (login, signup):
+ * 5 attempts per 5 minutes per IP.
+ */
+export async function strictRateLimit(request: NextRequest): Promise<null | NextResponse> {
+  const ip = getClientIp(request);
+  return checkRateLimit(
+    `strict:${ip}`,
+    STRICT_WINDOW_MS,
+    STRICT_MAX,
+    'Muitas tentativas. Tente novamente em alguns minutos.',
+  );
 }

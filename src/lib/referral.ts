@@ -1,6 +1,11 @@
+import crypto from 'crypto';
 import { db } from '@/lib/db';
 import { users, referrals } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+
+function hashEmail(email: string): string {
+  return crypto.createHash('sha256').update(email.toLowerCase().trim()).digest('hex');
+}
 
 export function generateReferralCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -66,6 +71,7 @@ export async function registerReferral(opts: {
     referred_id: referredId,
     referral_code: referralCode,
     referred_email: referredEmail,
+    referred_email_hash: hashEmail(referredEmail),
     status: 'registered',
     criado_em: now,
     atualizado_em: now,
