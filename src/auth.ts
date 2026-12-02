@@ -1,11 +1,13 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import GoogleProvider from 'next-auth/providers/google';
 import { db } from '@/lib/db';
-import { users } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { users, accounts } from '@/db/schema';
+import { eq, and } from 'drizzle-orm';
 import { grantFounderBadge } from '@/lib/welcome-rewards';
 import bcrypt from 'bcryptjs';
 import { DUMMY_BCRYPT_HASH } from '@/lib/sanitize';
+import crypto from 'crypto';
 
 // Mensagem genérica para erros de autenticação. Não diferenciar
 // "usuário não existe" vs "senha incorreta" evita enumeração de e-mails.
@@ -28,6 +30,25 @@ function assertNextAuthSecretSafe(): void {
 export const authOptions: NextAuthOptions = {
   debug: process.env.NODE_ENV !== 'production',
   providers: [
+    // Google OAuth — só habilitado quando as credenciais existem.
+    // Em dev/test sem GOOGLE_CLIENT_ID, o provider é ignorado silenciosamente.
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_SECRET
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_SECRET,
+            // authorization params otimizados: prompt=select_account força escolha
+            // mesmo com sessão ativa; access_type=offline garante refresh_token.
+            authorization: {
+              params: {
+                prompt: 'select_account',
+                access_type: 'offline',
+                response_type: 'code',
+              },
+            },
+          }),
+        ]
+      : []),
     CredentialsProvider({
       credentials: {
         email: { label: 'Email', type: 'text' },
