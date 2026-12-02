@@ -592,6 +592,33 @@ export async function initializeDatabase() {
       `);
     } catch { /* já existe */ }
 
+    // ── TABELA DE ACCOUNTS (OAuth) ────────────────────────────────────────
+    // Vincula providers externos (Google, etc.) a usuários locais.
+    // Necessária para NextAuth v4 com OAuth + JWT strategy.
+    try {
+      await client.execute(`
+        CREATE TABLE IF NOT EXISTS accounts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL,
+          type TEXT NOT NULL,
+          provider TEXT NOT NULL,
+          provider_account_id TEXT NOT NULL,
+          refresh_token TEXT,
+          access_token TEXT,
+          expires_at INTEGER,
+          token_type TEXT,
+          scope TEXT,
+          id_token TEXT,
+          session_state TEXT,
+          criado_em TEXT NOT NULL,
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id)`);
+      await client.execute(`CREATE INDEX IF NOT EXISTS idx_accounts_provider_account ON accounts(provider, provider_account_id)`);
+      console.log('🔐 Tabela accounts (OAuth) verificada/criada');
+    } catch { /* já existe */ }
+
     // ──────────────── COMUNIDADE ────────────────
     try {
       await client.execute(`
