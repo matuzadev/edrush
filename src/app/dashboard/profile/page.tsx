@@ -492,9 +492,9 @@ export default function ProfilePage() {
             {/* ── Stats Grid ── */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out" style={{ transitionDelay: '200ms' }}>
               {[
-                { label: 'Questões', value: profile.totalAnswered?.toLocaleString('pt-BR') ?? '0', icon: Target, color: '#4A7C3A' },
+                { label: 'Questões', value: profile.totalQuestionsAnswered?.toLocaleString('pt-BR') ?? '0', icon: Target, color: '#4A7C3A' },
                 { label: 'Precisão', value: `${profile.accuracy ?? 0}%`, icon: TrendingUp, color: '#8FB078' },
-                { label: 'Tempo', value: profile.studyHours ? `${Math.round(profile.studyHours)}h` : '0h', icon: Zap, color: '#C9A961' },
+                { label: 'Sessões', value: `${profile.totalSessions ?? 0}`, icon: Zap, color: '#C9A961' },
                 { label: 'Medalhas', value: `${profile.medals}/${profile.totalMedals}`, icon: Award, color: '#2D5016' }
               ].map((stat, i) => (
                 <div key={i} className="p-5 rounded-2xl text-center" style={{
