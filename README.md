@@ -12,7 +12,7 @@ O EdRush organiza a preparação em torno dos objetivos de cada estudante. A apl
 
 ## Funcionalidades
 
-- Cadastro e login com e-mail/senha ou Google OAuth.
+- Cadastro e login apenas com e-mail/senha nativo do EdRush.
 - Onboarding para selecionar concurso e áreas de estudo.
 - Catálogo de concursos, disciplinas, capítulos e questões.
 - Questões, registro de respostas e sessões de estudo.
@@ -30,7 +30,7 @@ O EdRush organiza a preparação em torno dos objetivos de cada estudante. A apl
 | Aplicação web | Next.js 16 · App Router e Route Handlers |
 | Interface | React 19 · TypeScript · Tailwind CSS 4 |
 | Persistência | Turso/libSQL · SQLite · Drizzle ORM |
-| Autenticação | NextAuth 4 · Google OAuth · `bcryptjs` |
+| Autenticação | NextAuth 4 · e-mail/senha · `bcryptjs` |
 | Arquivos | Vercel Blob · `sharp` |
 | Conteúdo | `pdfkit` · `cheerio` |
 | Infraestrutura | Vercel |
