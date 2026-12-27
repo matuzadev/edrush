@@ -991,6 +991,79 @@ html.light {
   pointer-events: none;
 }
 
+/* ── Dashboard: helpers de página ─────────────────────── */
+.ed-page {
+  min-height: 100vh;
+  background: var(--ed-bg);
+  color: var(--ed-fg);
+}
+.ed-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: linear-gradient(#b8e62e 1px, transparent 1px), linear-gradient(90deg, #b8e62e 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.ed-page > * { position: relative; z-index: 1; }
+
+.ed-progress-track {
+  height: 0.75rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: rgba(184, 230, 46, 0.1);
+  border: 1px solid rgba(184, 230, 46, 0.12);
+}
+.ed-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--ed-gradient);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-stat-card {
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  background: linear-gradient(145deg, rgba(19, 29, 21, 0.92), rgba(10, 15, 11, 0.94));
+  border: 1px solid var(--ed-border);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ed-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ed-border-strong);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.65), 0 12px 32px -12px rgba(184, 230, 46, 0.25);
+}
+
+.ed-section-title {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+@media (min-width: 640px) { .ed-section-title { font-size: 1.875rem; } }
+
+.ed-kicker {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ed-lime);
+}
+
+.ed-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 800;
+  color: #10160a;
+  background: var(--ed-gradient);
+  flex-shrink: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ed-rise, .ed-modal-in, .ed-fade-in, .ed-float, .ed-marquee-track, .ed-shine::after { animation: none !important; }
 }
