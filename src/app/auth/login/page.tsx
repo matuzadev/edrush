@@ -4,20 +4,63 @@ export const dynamic = 'force-dynamic';
 
 import { useState, FormEvent, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Suspense } from 'react';
 import {
-  Mail, Lock, Eye, EyeOff, ArrowRight, Loader2,
-  Zap, AlertCircle, CheckCircle2, BookOpen, BarChart2
+  ArrowRight,
+  BarChart2,
+  BookOpen,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Zap,
 } from 'lucide-react';
 
 const PERKS = [
-  { icon: BookOpen,  title: 'Active Recall Automático',   desc: 'Revisão inteligente com ciclo 1-7-30 dias' },
-  { icon: BarChart2, title: 'Analytics por matéria',      desc: 'Acompanhe acertos e evolução em tempo real' },
-  { icon: Zap,       title: 'XP, níveis e medalhas',      desc: 'Gamificação que mantém você estudando todo dia' },
+  { icon: BookOpen, title: 'Active Recall Automático', desc: 'Revisão inteligente com ciclo 1-7-30 dias' },
+  { icon: BarChart2, title: 'Analytics por matéria', desc: 'Acompanhe acertos e evolução em tempo real' },
+  { icon: Zap, title: 'XP, níveis e medalhas', desc: 'Gamificação que mantém você estudando todo dia' },
 ];
+
+function StudyIllustration() {
+  return (
+    <svg
+      viewBox="0 0 420 300"
+      role="img"
+      aria-label="Ilustração de estudante revisando questões no EdRush"
+      className="ed-float w-full max-w-sm opacity-90"
+    >
+      <defs>
+        <linearGradient id="ed-ill-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#b8e62e" />
+          <stop offset="100%" stopColor="#22c55e" />
+        </linearGradient>
+      </defs>
+      <rect x="30" y="30" width="360" height="240" rx="24" fill="rgba(184,230,46,0.05)" stroke="rgba(184,230,46,0.25)" strokeWidth="1.5" />
+      <rect x="52" y="52" width="316" height="196" rx="16" fill="#0e1510" stroke="rgba(184,230,46,0.2)" />
+      <rect x="72" y="72" width="180" height="14" rx="7" fill="rgba(184,230,46,0.35)" />
+      <rect x="72" y="100" width="120" height="10" rx="5" fill="rgba(157,176,154,0.35)" />
+      <rect x="72" y="122" width="140" height="10" rx="5" fill="rgba(157,176,154,0.25)" />
+      <rect x="72" y="152" width="316" height="0" fill="none" />
+      <g>
+        <rect x="72" y="152" width="140" height="34" rx="10" fill="rgba(184,230,46,0.12)" stroke="rgba(184,230,46,0.4)" />
+        <circle cx="92" cy="169" r="9" fill="url(#ed-ill-g)" />
+        <path d="M88.5 169.5 91.5 172.5 96 166.5" stroke="#10160a" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="72" y="196" width="140" height="34" rx="10" fill="rgba(255,107,74,0.08)" stroke="rgba(255,107,74,0.3)" />
+        <circle cx="92" cy="213" r="9" fill="none" stroke="#ff6b4a" strokeWidth="1.5" />
+        <path d="M88.5 209.5 95.5 216.5 M95.5 209.5 88.5 216.5" stroke="#ff6b4a" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      <circle cx="330" cy="90" r="26" fill="url(#ed-ill-g)" opacity="0.9" />
+      <path d="M330 78v12l8 6" stroke="#10160a" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="300" y="230" width="88" height="26" rx="13" fill="rgba(232,196,104,0.12)" stroke="rgba(232,196,104,0.4)" />
+      <text x="344" y="247" textAnchor="middle" fontSize="11" fontWeight="700" fill="#e8c468">+120 XP</text>
+    </svg>
+  );
+}
 
 function LoginForm() {
   const router = useRouter();
@@ -27,10 +70,10 @@ function LoginForm() {
   const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [presenceStatus, setPresenceStatus] = useState<'loading' | 'live' | 'error'>('loading');
 
-  const [email, setEmail]               = useState('');
-  const [password, setPassword]         = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError]               = useState('');
+  const [error, setError] = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -102,213 +145,233 @@ function LoginForm() {
     }
   };
 
+  const inputClass = (field: string) =>
+    `ed-input pl-11 pr-12 ${focusedField === field ? 'border-[rgba(184,230,46,0.55)]' : ''}`;
+
   return (
-    <div className="min-h-screen bg-[#0d1411] text-[#f3f5f1] overflow-hidden relative">
+    <div className="relative min-h-screen overflow-hidden bg-[#070b08] text-[#f2f5ef]">
+      {/* Fundo: grade + glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
+        style={{
+          backgroundImage: `linear-gradient(#b8e62e 1px, transparent 1px), linear-gradient(90deg, #b8e62e 1px, transparent 1px)`,
+          backgroundSize: '60px 60px',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #b8e62e, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 right-0 h-[380px] w-[520px] rounded-full opacity-10 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #e8c468, transparent 70%)' }}
+      />
 
-      {/* Animated background blobs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-1/3 -left-1/4 w-[600px] h-[600px] bg-emerald-500/8 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '9s' }} />
-        <div className="absolute -bottom-1/3 -right-1/4 w-[500px] h-[500px] bg-blue-500/7 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '13s' }} />
-      </div>
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl items-center px-5 py-10 sm:px-8">
+        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
 
-      <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-
-          {/* ── Left side ─────────────────────────────────────────────────── */}
-          <div className="hidden lg:flex flex-col gap-10">
-            {/* Logo */}
-            <Link href="/" className="inline-flex items-center gap-3 w-fit group">
-              <Image src="/imagens/edrush-logo-removebg.png" alt="EdRush logo" width={44} height={44} />
-              <span className="text-2xl font-black text-white">
-                Ed<span className="text-emerald-400">Rush</span>
+          {/* ── Lado esquerdo: marca + perks + presença ── */}
+          <div className="hidden flex-col gap-10 lg:flex">
+            <Link href="/" className="group inline-flex w-fit items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a] shadow-[0_10px_28px_-8px_rgba(184,230,46,0.7)] transition-transform group-hover:scale-105 group-hover:-rotate-6">
+                <Zap size={19} aria-hidden="true" />
+              </span>
+              <span className="font-display text-2xl font-bold tracking-tight text-white">
+                Ed<span className="text-[#b8e62e]">Rush</span>
               </span>
             </Link>
 
-            {/* Headline */}
             <div>
-              <p className="text-emerald-400 text-sm font-bold uppercase tracking-widest mb-3">Plataforma de concursos</p>
-              <h2 className="text-4xl font-black text-white leading-tight mb-4">
-                Continue sua<br />
-                <span className="text-emerald-400">jornada</span> de estudos
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#b8e62e]">
+                Plataforma de concursos
+              </p>
+              <h2 className="font-display text-4xl font-bold leading-[1.1] text-white xl:text-5xl">
+                Continue sua <span className="ed-text-gradient">jornada</span> de estudos
               </h2>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="mt-4 leading-7 text-[#9db09a]">
                 Acesse suas questões, acompanhe seu progresso e continue subindo de nível.
               </p>
             </div>
 
-            {/* Perks */}
-            <div className="space-y-4">
-              {PERKS.map((perk, i) => {
+            <div className="space-y-3">
+              {PERKS.map((perk) => {
                 const Icon = perk.icon;
                 return (
-                  <div key={i} className="flex items-start gap-4 p-4 bg-white/[0.03] border border-white/[0.06] rounded-2xl hover:border-emerald-500/20 transition-all">
-                    <div className="w-10 h-10 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Icon size={18} className="text-emerald-400" />
-                    </div>
+                  <div
+                    key={perk.title}
+                    className="ed-card ed-card-hover flex items-start gap-4 !rounded-2xl p-4"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[rgba(184,230,46,0.3)] bg-[rgba(184,230,46,0.1)] text-[#d4f26a]">
+                      <Icon size={18} aria-hidden="true" />
+                    </span>
                     <div>
-                      <p className="font-bold text-white text-sm">{perk.title}</p>
-                      <p className="text-slate-500 text-xs mt-0.5">{perk.desc}</p>
+                      <p className="text-sm font-bold text-white">{perk.title}</p>
+                      <p className="mt-0.5 text-xs text-[#9db09a]">{perk.desc}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* Social proof */}
-            <div className="flex items-center gap-3 p-4 bg-slate-900/60 border border-slate-800 rounded-xl">
-              <div className="flex -space-x-2 flex-shrink-0">
-                {['#10b981','#3b82f6','#f59e0b','#8b5cf6'].map((c, i) => (
-                  <div key={i} className="w-8 h-8 rounded-full border-2 border-[#020617] flex items-center justify-center text-xs font-bold" style={{ backgroundColor: c + '30', borderColor: '#020617' }}>
-                    <span style={{ color: c }}>✦</span>
-                  </div>
+            <div className="ed-card flex items-center gap-3 !rounded-2xl p-4">
+              <div className="flex shrink-0 -space-x-2" aria-hidden="true">
+                {['#b8e62e', '#4ade80', '#e8c468', '#ff6b4a'].map((c, i) => (
+                  <span
+                    key={i}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#070b08] text-xs font-black text-[#10160a]"
+                    style={{ background: c }}
+                  >
+                    {String.fromCharCode(65 + i)}
+                  </span>
                 ))}
               </div>
-              <p className="text-sm text-slate-400">
-                <span className="text-white font-bold">
+              <p className="text-sm text-[#9db09a]">
+                <span className="font-bold text-white">
                   {onlineCount === null ? '—' : onlineCount.toLocaleString('pt-BR')} estudantes
                 </span>{' '}
                 ativos na plataforma agora
               </p>
-              <span className={`ml-auto flex items-center gap-1 text-xs font-semibold flex-shrink-0 ${
-                presenceStatus === 'live' ? 'text-emerald-400' : 'text-slate-500'
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${
-                  presenceStatus === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
-                }`} />
+              <span
+                className={`ml-auto flex shrink-0 items-center gap-1.5 text-xs font-semibold ${
+                  presenceStatus === 'live' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    presenceStatus === 'live' ? 'animate-pulse bg-[#b8e62e]' : 'bg-[#9db09a]'
+                  }`}
+                />
                 {presenceStatus === 'live' ? 'ao vivo' : presenceStatus === 'error' ? 'indisponível' : 'atualizando'}
               </span>
             </div>
+
+            <StudyIllustration />
           </div>
 
-          {/* ── Right side — form ──────────────────────────────────────────── */}
-          <div>
-            {/* Mobile logo */}
-            <div className="flex items-center justify-center gap-3 mb-8 lg:hidden">
-              <Image src="/imagens/edrush-logo-removebg.png" alt="EdRush logo" width={36} height={36} />
-              <span className="text-xl font-black text-white">Ed<span className="text-emerald-400">Rush</span></span>
+          {/* ── Lado direito: formulário ── */}
+          <div className="mx-auto w-full max-w-md lg:max-w-none">
+            <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a]">
+                <Zap size={17} aria-hidden="true" />
+              </span>
+              <span className="font-display text-xl font-bold text-white">
+                Ed<span className="text-[#b8e62e]">Rush</span>
+              </span>
             </div>
 
-            <div className="bg-slate-900/60 backdrop-blur-2xl border border-white/8 rounded-3xl p-8 shadow-2xl">
-
-              {/* Header */}
+            <div className="ed-card ed-rise p-6 sm:p-8">
               <div className="mb-7">
-                <h1 className="text-2xl font-black text-white mb-1">Bem-vindo de volta</h1>
-                <p className="text-[#87938a] text-sm">Entre na sua conta para continuar</p>
+                <h1 className="font-display text-2xl font-bold text-white">Bem-vindo de volta</h1>
+                <p className="mt-1 text-sm text-[#9db09a]">Entre na sua conta para continuar</p>
               </div>
 
-              {/* Success message */}
               {justRegistered && (
-                <div className="flex items-center gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl mb-5">
-                  <CheckCircle2 size={16} className="text-emerald-500 flex-shrink-0" />
-                  <p className="text-emerald-300 text-sm font-medium">Conta criada! Faça login para continuar.</p>
+                <div className="mb-5 flex items-center gap-3 rounded-xl border border-[rgba(184,230,46,0.4)] bg-[rgba(184,230,46,0.1)] p-3.5">
+                  <CheckCircle2 size={16} className="shrink-0 text-[#b8e62e]" aria-hidden="true" />
+                  <p className="text-sm font-medium text-[#d4f26a]">Conta criada! Faça login para continuar.</p>
                 </div>
               )}
 
-              {/* Error message */}
               {error && (
-                <div className="flex items-center gap-3 p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl mb-5">
-                  <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
-                  <p className="text-red-300 text-sm font-medium">{error}</p>
+                <div role="alert" className="mb-5 flex items-center gap-3 rounded-xl border border-[rgba(255,107,74,0.4)] bg-[rgba(255,107,74,0.1)] p-3.5">
+                  <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#ff6b4a]" />
+                  <p className="text-sm font-medium text-[#ffb59f]">{error}</p>
                 </div>
               )}
 
-              {/* Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
-
-                {/* Email */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-[#87938a] uppercase tracking-widest">Email</label>
+                  <label htmlFor="login-email" className="ed-label">Email</label>
                   <div className="relative">
                     <Mail
                       size={16}
+                      aria-hidden="true"
                       className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                        focusedField === 'email' ? 'text-emerald-500' : 'text-[#87938a]'
+                        focusedField === 'email' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
                       }`}
                     />
                     <input
+                      id="login-email"
                       type="email"
                       required
                       value={email}
-                      onChange={e => setEmail(e.target.value)}
+                      onChange={(e) => setEmail(e.target.value)}
                       onFocus={() => setFocusedField('email')}
                       onBlur={() => setFocusedField(null)}
                       placeholder="seu@email.com"
                       autoComplete="email"
-                      className="w-full pl-11 pr-4 py-3.5 bg-white/[0.03] border border-[#dedbd0]/20 rounded-xl text-white text-sm outline-none focus:border-emerald-500/50 focus:bg-white/[0.06] focus:ring-1 focus:ring-emerald-500/20 transition-all duration-200 placeholder:text-[#87938a]"
+                      className={inputClass('email')}
                     />
                   </div>
                 </div>
 
-                {/* Password */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-bold text-[#87938a] uppercase tracking-widest">Senha</label>
-                    <Link href="#" className="text-xs text-[#87938a] hover:text-emerald-500 transition-colors">
+                    <label htmlFor="login-password" className="ed-label">Senha</label>
+                    <Link href="#" className="text-xs font-semibold text-[#9db09a] transition hover:text-[#b8e62e]">
                       Esqueci a senha
                     </Link>
                   </div>
                   <div className="relative">
                     <Lock
                       size={16}
+                      aria-hidden="true"
                       className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                        focusedField === 'password' ? 'text-emerald-500' : 'text-[#87938a]'
+                        focusedField === 'password' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
                       }`}
                     />
                     <input
+                      id="login-password"
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
-                      onChange={e => setPassword(e.target.value)}
+                      onChange={(e) => setPassword(e.target.value)}
                       onFocus={() => setFocusedField('password')}
                       onBlur={() => setFocusedField(null)}
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      className="w-full pl-11 pr-12 py-3.5 bg-white/[0.03] border border-[#dedbd0]/20 rounded-xl text-white text-sm outline-none focus:border-emerald-500/50 focus:bg-white/[0.06] focus:ring-1 focus:ring-emerald-500/20 transition-all duration-200 placeholder:text-[#87938a]"
+                      className={inputClass('password')}
                     />
                     <button
                       type="button"
-                      onClick={() => setShowPassword(v => !v)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#87938a] hover:text-emerald-500 transition-colors p-1"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                      aria-pressed={showPassword}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-[#9db09a] transition hover:text-[#b8e62e]"
                     >
-                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
-                {/* Submit */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2.5 py-4 mt-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-[#06251b] font-black text-sm uppercase tracking-wide rounded-2xl transition-all hover:scale-[1.01] hover:shadow-[0_8px_32px_rgba(16,185,129,0.4)]"
-                >
+                <button type="submit" disabled={isSubmitting} className="ed-btn-primary ed-shine w-full">
                   {isSubmitting ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
-                      Entrando...
+                      <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Entrando...
                     </>
                   ) : (
                     <>
-                      Entrar na conta
-                      <ArrowRight size={18} />
+                      Entrar na conta <ArrowRight size={18} aria-hidden="true" />
                     </>
                   )}
                 </button>
               </form>
 
-              {/* Footer */}
-              <p className="text-center text-[#87938a] text-sm mt-6">
+              <p className="mt-6 text-center text-sm text-[#9db09a]">
                 Não tem conta?{' '}
-                <Link href="/auth/signup" className="text-emerald-500 hover:text-emerald-400 font-bold transition-colors">
+                <Link href="/auth/signup" className="font-bold text-[#b8e62e] transition hover:text-white">
                   Criar conta grátis
                 </Link>
               </p>
-              <nav aria-label="Documentos legais" className="mt-4 flex justify-center gap-4 text-xs text-[#87938a]">
+              <nav aria-label="Documentos legais" className="mt-4 flex justify-center gap-4 text-xs text-[#9db09a]">
                 <Link href="/privacidade" className="transition hover:text-white">Privacidade</Link>
                 <Link href="/termos" className="transition hover:text-white">Termos de Serviço</Link>
               </nav>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -317,7 +380,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#070b08]" />}>
       <LoginForm />
     </Suspense>
   );

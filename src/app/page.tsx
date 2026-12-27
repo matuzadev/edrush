@@ -9,10 +9,16 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Flame,
   RotateCcw,
+  Sparkles,
+  Target,
+  Timer,
+  Trophy,
   X,
   Zap,
 } from 'lucide-react';
+import AuthModal, { type AuthMode } from '@/components/AuthModal';
 
 const options = [
   {
@@ -39,6 +45,7 @@ const features = [
   {
     id: 'questoes',
     label: 'Questões',
+    icon: BookOpen,
     title: 'Pratique por disciplina e concurso.',
     description:
       'Responda questões e veja a explicação logo depois. Seu progresso fica organizado para você acompanhar.',
@@ -51,6 +58,7 @@ const features = [
   {
     id: 'simulados',
     label: 'Simulados',
+    icon: ClipboardCheck,
     title: 'Treine no ritmo da prova.',
     description:
       'Prepare-se com simulados cronometrados e confira o gabarito ao finalizar.',
@@ -63,6 +71,7 @@ const features = [
   {
     id: 'acompanhamento',
     label: 'Acompanhamento',
+    icon: BarChart3,
     title: 'Saiba onde concentrar seus estudos.',
     description:
       'Acompanhe seu desempenho por disciplina e descubra o que precisa de mais revisão.',
@@ -71,6 +80,29 @@ const features = [
       ['Direito Constitucional', '58%'],
       ['Informática', '41%'],
     ],
+  },
+];
+
+const marqueeItems = [
+  'Português', 'Direito Constitucional', 'Raciocínio Lógico', 'Informática',
+  'Matemática', 'Atualidades', 'Ética', 'Legislação', 'Redação', 'História',
+];
+
+const steps = [
+  {
+    icon: Target,
+    title: 'Escolha seu foco',
+    description: 'Selecione o concurso e as disciplinas que você quer dominar.',
+  },
+  {
+    icon: Zap,
+    title: 'Responda e aprenda',
+    description: 'Cada resposta vem com explicação na hora — erro vira aprendizado.',
+  },
+  {
+    icon: Trophy,
+    title: 'Suba de nível',
+    description: 'Ganhe XP, complete simulados e acompanhe sua evolução por matéria.',
   },
 ];
 
@@ -89,22 +121,27 @@ function DemoQuestion() {
   return (
     <section
       aria-label="Demonstração de questão"
-      className="rounded-2xl p-5 sm:p-8 shadow-xl"
-      style={{
-        background: 'linear-gradient(145deg, rgba(17,26,20,0.95), rgba(13,20,16,0.9))',
-        border: '1px solid rgba(74,124,58,0.2)',
-      }}
+      className="ed-card ed-rise relative overflow-hidden p-5 sm:p-7"
+      style={{ animationDelay: '120ms' }}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-[#2D5016]/30 pb-4 text-xs sm:text-sm">
-        <p>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full opacity-20 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #b8e62e, transparent 70%)' }}
+      />
+      <div className="relative flex items-center justify-between gap-4 border-b border-[rgba(184,230,46,0.12)] pb-4 text-xs sm:text-sm">
+        <p className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(184,230,46,0.25)] bg-[rgba(184,230,46,0.08)] px-2.5 py-1 text-[11px] font-bold text-[#d4f26a]">
+            <Flame size={12} aria-hidden="true" /> Série de 7 dias
+          </span>
           <strong className="text-white">Português</strong>
-          <span className="text-[#8FB078]/60"> · Concordância verbal</span>
+          <span className="text-[#9db09a]">· Concordância verbal</span>
         </p>
-        <span className="shrink-0 text-[#8FB078]/40">Questão de exemplo</span>
+        <span className="shrink-0 text-[#9db09a]">Questão de exemplo</span>
       </div>
 
-      <fieldset className="mt-1">
-        <legend className="py-4 text-lg font-bold leading-snug text-white sm:text-xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+      <fieldset className="relative mt-1">
+        <legend className="font-display py-4 text-lg font-bold leading-snug text-white sm:text-xl">
           Qual frase apresenta concordância verbal correta?
         </legend>
 
@@ -117,14 +154,14 @@ function DemoQuestion() {
             return (
               <label
                 key={option.id}
-                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 transition sm:px-4 ${
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 transition-all duration-200 sm:px-4 ${
                   showCorrect
-                    ? 'border-[#4A7C3A] bg-[#4A7C3A]/10'
+                    ? 'border-[#b8e62e] bg-[rgba(184,230,46,0.12)] shadow-[0_0_24px_-8px_rgba(184,230,46,0.5)]'
                     : showWrong
-                      ? 'border-[#B85C3A] bg-[#B85C3A]/10'
+                      ? 'border-[#ff6b4a] bg-[rgba(255,107,74,0.1)]'
                       : isSelected
-                        ? 'border-[#4A7C3A] bg-[#2D5016]/20'
-                        : 'border-[#2D5016]/20 hover:border-[#4A7C3A]/50 hover:bg-[#2D5016]/10'
+                        ? 'border-[#b8e62e]/70 bg-[rgba(184,230,46,0.08)]'
+                        : 'border-[rgba(184,230,46,0.12)] hover:-translate-y-px hover:border-[rgba(184,230,46,0.4)] hover:bg-[rgba(184,230,46,0.05)]'
                 } ${checked ? 'cursor-default' : ''}`}
               >
                 <input
@@ -140,10 +177,10 @@ function DemoQuestion() {
                   aria-hidden="true"
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
                     showCorrect
-                      ? 'border-[#4A7C3A] bg-[#4A7C3A] text-[#0A0F0D]'
+                      ? 'border-[#b8e62e] bg-[#b8e62e] text-[#10160a]'
                       : showWrong
-                        ? 'border-[#B85C3A] bg-[#B85C3A] text-white'
-                        : 'border-[#8FB078]/30 text-[#8FB078]'
+                        ? 'border-[#ff6b4a] bg-[#ff6b4a] text-white'
+                        : 'border-[rgba(184,230,46,0.35)] text-[#d4f26a]'
                   }`}
                 >
                   {showCorrect ? (
@@ -154,20 +191,20 @@ function DemoQuestion() {
                     String.fromCharCode(65 + index)
                   )}
                 </span>
-                <span className="text-sm leading-6 text-[#E8E8E8] sm:text-base">{option.text}</span>
+                <span className="text-sm leading-6 text-[#f2f5ef] sm:text-base">{option.text}</span>
               </label>
             );
           })}
         </div>
       </fieldset>
 
-      <div className="mt-5 min-h-14" aria-live="polite">
+      <div className="relative mt-5 min-h-14" aria-live="polite">
         {checked && selectedOption ? (
           <div
-            className={`flex items-start gap-2 rounded-lg p-3 text-sm leading-6 ${
+            className={`flex items-start gap-2 rounded-xl p-3.5 text-sm leading-6 ${
               isCorrect
-                ? 'bg-[#4A7C3A]/15 text-[#8FB078]'
-                : 'bg-[#B85C3A]/15 text-[#D47A5A]'
+                ? 'bg-[rgba(184,230,46,0.12)] text-[#d4f26a]'
+                : 'bg-[rgba(255,107,74,0.12)] text-[#ffb59f]'
             }`}
           >
             {isCorrect ? (
@@ -181,19 +218,19 @@ function DemoQuestion() {
             </p>
           </div>
         ) : (
-          <p className="pt-2 text-sm text-[#8FB078]/50">
+          <p className="pt-2 text-sm text-[#9db09a]">
             {selected ? 'Confira para ver a explicação.' : 'Escolha uma alternativa.'}
           </p>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <small className="text-xs text-[#8FB078]/40">Exemplo: nada é salvo.</small>
+      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
+        <small className="text-xs text-[#9db09a]">Exemplo: nada é salvo.</small>
         {checked ? (
           <button
             type="button"
             onClick={resetQuestion}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#2D5016]/30 px-4 py-2.5 text-sm font-semibold text-[#8FB078] transition hover:bg-[#2D5016]/20 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(184,230,46,0.25)] px-4 py-2.5 text-sm font-semibold text-[#d4f26a] transition hover:bg-[rgba(184,230,46,0.1)] hover:text-white"
           >
             <RotateCcw size={15} aria-hidden="true" />
             Tentar novamente
@@ -203,11 +240,7 @@ function DemoQuestion() {
             type="button"
             disabled={!selected}
             onClick={() => setChecked(true)}
-            className="rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-            style={{
-              background: 'linear-gradient(135deg, #2D5016, #4A7C3A)',
-              color: '#E8E8E8',
-            }}
+            className="ed-btn-primary !px-4 !py-2.5 !text-sm"
           >
             Conferir resposta
           </button>
@@ -219,7 +252,12 @@ function DemoQuestion() {
 
 export default function Home() {
   const [activeFeature, setActiveFeature] = useState(0);
+  const [modalMode, setModalMode] = useState<AuthMode | null>(null);
   const feature = features[activeFeature];
+
+  function openModal(mode: AuthMode) {
+    setModalMode(mode);
+  }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     let next = activeFeature;
@@ -242,262 +280,319 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0A0F0D] text-[#E8E8E8]">
-      {/* Background grid sutil */}
+    <main className="relative min-h-screen overflow-x-clip bg-[#070b08] text-[#f2f5ef]">
+      {/* Fundo: grade + glows */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-[0.03]"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
         style={{
-          backgroundImage: `linear-gradient(#4A7C3A 1px, transparent 1px), linear-gradient(90deg, #4A7C3A 1px, transparent 1px)`,
-          backgroundSize: '60px 60px'
+          backgroundImage: `linear-gradient(#b8e62e 1px, transparent 1px), linear-gradient(90deg, #b8e62e 1px, transparent 1px)`,
+          backgroundSize: '60px 60px',
         }}
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #b8e62e, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-40 right-0 h-[380px] w-[520px] rounded-full opacity-10 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #e8c468, transparent 70%)' }}
+      />
 
-      <header className="border-b border-[#2D5016]/20" style={{ background: 'rgba(10,15,13,0.95)', backdropFilter: 'blur(8px)' }}>
+      <header className="sticky top-0 z-40 border-b border-[rgba(184,230,46,0.12)] bg-[rgba(7,11,8,0.85)] backdrop-blur-xl">
         <nav
           aria-label="Navegação principal"
-          className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-5 sm:px-8"
+          className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8"
         >
           <Link
             href="/"
             aria-label="EdRush — página inicial"
-            className="inline-flex items-center gap-2 text-xl font-bold tracking-tight no-underline group"
+            className="group inline-flex items-center gap-2.5 text-xl font-bold tracking-tight no-underline"
           >
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
-              style={{
-                background: 'linear-gradient(135deg, rgba(74,124,58,0.3), rgba(45,80,22,0.2))',
-                border: '1px solid rgba(143,176,120,0.3)'
-              }}
-            >
-              <Zap className="text-[#8FB078]" size={18} aria-hidden="true" />
-            </div>
-            <span
-              style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                background: 'linear-gradient(135deg, #FFFFFF 0%, #8FB078 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}
-            >
-              EdRush
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a] shadow-[0_8px_24px_-8px_rgba(184,230,46,0.7)] transition-transform group-hover:scale-105 group-hover:-rotate-6">
+              <Zap size={18} aria-hidden="true" />
+            </span>
+            <span className="font-display">
+              Ed<span className="text-[#b8e62e]">Rush</span>
             </span>
           </Link>
 
-          <div className="hidden items-center gap-8 text-sm text-[#8FB078]/60 sm:flex">
-            <Link href="#recursos" className="transition hover:text-[#8FB078]">
-              Recursos
-            </Link>
-            <Link href="/concursos" className="transition hover:text-[#8FB078]">
-              Concursos
-            </Link>
+          <div className="hidden items-center gap-8 text-sm font-medium text-[#9db09a] md:flex">
+            <Link href="#recursos" className="transition hover:text-[#d4f26a]">Recursos</Link>
+            <Link href="#como-funciona" className="transition hover:text-[#d4f26a]">Como funciona</Link>
+            <Link href="/concursos" className="transition hover:text-[#d4f26a]">Concursos</Link>
           </div>
 
-          <div className="flex items-center gap-4">
-            <Link
-              href="/auth/login"
-              className="text-sm font-medium text-[#8FB078]/70 transition hover:text-white"
+          <div className="flex items-center gap-2 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => openModal('login')}
+              className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[#d4f26a] transition hover:bg-[rgba(184,230,46,0.08)] hover:text-white sm:px-4"
             >
               Entrar
-            </Link>
-            <Link
-              href="/auth/signup"
-              className="rounded-xl px-5 py-3 text-sm font-bold transition hover:-translate-y-0.5"
-              style={{
-                background: 'linear-gradient(135deg, #2D5016, #4A7C3A)',
-                color: '#E8E8E8',
-                boxShadow: '0 4px 20px -4px rgba(74,124,58,0.4)'
-              }}
+            </button>
+            <button
+              type="button"
+              onClick={() => openModal('signup')}
+              className="ed-btn-primary !px-4 !py-2.5 !text-sm sm:!px-5"
             >
               Criar conta
-            </Link>
+            </button>
           </div>
         </nav>
       </header>
 
-      <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:min-h-[665px] lg:grid-cols-2 lg:gap-16 lg:py-24">
-        {/* Glow decorativo */}
-        <div
-          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full blur-3xl opacity-15 pointer-events-none lg:left-0 lg:translate-x-0"
-          style={{ background: 'radial-gradient(circle, #4A7C3A, transparent 70%)' }}
-        />
-
+      <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:min-h-[640px] lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div className="relative z-10">
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.12em] text-[#4A7C3A] sm:text-sm">
-            Preparação para concursos
+          <p className="ed-rise mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(184,230,46,0.25)] bg-[rgba(184,230,46,0.07)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#d4f26a]">
+            <Sparkles size={13} aria-hidden="true" />
+            Preparação para concursos · Grátis
           </p>
           <h1
-            className="max-w-xl text-5xl font-black leading-[1.08] tracking-tight sm:text-6xl"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            className="ed-rise font-display max-w-xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl"
+            style={{ animationDelay: '60ms' }}
           >
             Estude respondendo.
-            <span
-              className="mt-1 block"
-              style={{
-                background: 'linear-gradient(135deg, #4A7C3A 0%, #8FB078 50%, #C9A961 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}
-            >
-              Aprenda com cada erro.
-            </span>
+            <span className="ed-text-gradient mt-1 block">Aprenda com cada erro.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-7 text-[#8FB078]/70 sm:text-lg sm:leading-8">
+          <p
+            className="ed-rise mt-6 max-w-xl text-base leading-7 text-[#9db09a] sm:text-lg sm:leading-8"
+            style={{ animationDelay: '120ms' }}
+          >
             Questões por disciplina, explicação logo após a resposta, simulados e
-            acompanhamento do seu desempenho.
+            acompanhamento do seu desempenho — tudo em um só lugar, sem enrolação.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/auth/signup"
-              className="inline-flex items-center justify-center gap-3 rounded-xl px-6 py-4 font-bold transition hover:-translate-y-0.5"
-              style={{
-                background: 'linear-gradient(135deg, #2D5016, #4A7C3A)',
-                color: '#E8E8E8',
-                boxShadow: '0 4px 20px -4px rgba(74,124,58,0.4)'
-              }}
+          <div
+            className="ed-rise mt-8 flex flex-col gap-3 sm:flex-row"
+            style={{ animationDelay: '180ms' }}
+          >
+            <button
+              type="button"
+              onClick={() => openModal('signup')}
+              className="ed-btn-primary ed-shine"
             >
               Começar a estudar
               <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            </button>
             <Link
               href="/concursos"
-              className="inline-flex items-center justify-center rounded-xl border border-[#2D5016]/30 px-6 py-4 font-semibold text-[#8FB078] transition hover:border-[#4A7C3A]/50 hover:bg-[#2D5016]/10 hover:text-white"
+              className="ed-btn-ghost"
             >
               Ver concursos
             </Link>
           </div>
 
-          <p className="mt-5 flex items-center gap-2 text-sm text-[#8FB078]/60">
-            <Check size={17} className="text-[#4A7C3A]" aria-hidden="true" />
-            Recursos de estudo gratuitos.
+          <p
+            className="ed-rise mt-5 flex items-center gap-2 text-sm text-[#9db09a]"
+            style={{ animationDelay: '240ms' }}
+          >
+            <Check size={17} className="text-[#b8e62e]" aria-hidden="true" />
+            Recursos de estudo gratuitos. Sem cartão de crédito.
           </p>
+
+          <div
+            className="ed-rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-[#9db09a]"
+            style={{ animationDelay: '300ms' }}
+          >
+            <span className="flex items-center gap-2">
+              <span className="flex -space-x-2" aria-hidden="true">
+                {['#b8e62e', '#4ade80', '#e8c468', '#ff6b4a'].map((c, i) => (
+                  <span
+                    key={i}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#070b08] text-[10px] font-black text-[#10160a]"
+                    style={{ background: c }}
+                  >
+                    {String.fromCharCode(65 + i)}
+                  </span>
+                ))}
+              </span>
+              Estudantes ativos agora
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Timer size={15} className="text-[#b8e62e]" aria-hidden="true" /> Simulados cronometrados
+            </span>
+          </div>
         </div>
 
         <DemoQuestion />
       </section>
 
+      {/* Marquee de disciplinas */}
+      <div
+        aria-hidden="true"
+        className="ed-marquee overflow-hidden border-y border-[rgba(184,230,46,0.12)] bg-[rgba(184,230,46,0.04)] py-3.5"
+      >
+        <div className="ed-marquee-track flex w-max items-center gap-8 pr-8">
+          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            <span key={i} className="flex items-center gap-8 whitespace-nowrap text-sm font-semibold text-[#9db09a]">
+              {item}
+              <Zap size={13} className="text-[#b8e62e]" />
+            </span>
+          ))}
+        </div>
+      </div>
+
       <section
         id="recursos"
         aria-labelledby="features-title"
-        className="border-t border-[#2D5016]/20 py-16 sm:py-20"
-        style={{ background: 'linear-gradient(180deg, rgba(17,26,20,0.5) 0%, rgba(10,15,13,1) 100%)' }}
+        className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#4A7C3A]">
-              Recursos
-            </p>
-            <h2 id="features-title" className="mt-3 text-3xl font-black text-white sm:text-4xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Um ciclo de estudo completo.
-            </h2>
-            <p className="mt-3 leading-7 text-[#8FB078]/60">
-              Pratique, teste e acompanhe. Tudo em um só lugar.
-            </p>
-          </div>
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b8e62e]">Recursos</p>
+          <h2 id="features-title" className="font-display mt-3 text-3xl font-bold text-white sm:text-4xl">
+            Um ciclo de estudo completo.
+          </h2>
+          <p className="mt-3 leading-7 text-[#9db09a]">
+            Pratique, teste e acompanhe. Tudo em um só lugar.
+          </p>
+        </div>
 
-          <div
-            role="tablist"
-            aria-label="Recursos do EdRush"
-            onKeyDown={handleTabKeyDown}
-            className="mt-8 flex flex-wrap gap-2 border-b border-[#2D5016]/20"
-          >
-            {features.map((item, index) => {
-              const isActive = index === activeFeature;
-
-              return (
-                <button
-                  key={item.id}
-                  id={`feature-tab-${item.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`feature-panel-${item.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => setActiveFeature(index)}
-                  className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${
-                    isActive
-                      ? 'border-[#4A7C3A] text-[#8FB078]'
-                      : 'border-transparent text-[#8FB078]/50 hover:text-[#8FB078]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            id={`feature-panel-${feature.id}`}
-            role="tabpanel"
-            aria-labelledby={`feature-tab-${feature.id}`}
-            className="grid gap-8 rounded-b-2xl border border-t-0 border-[#2D5016]/20 p-5 sm:p-8 md:grid-cols-2 md:items-center"
-            style={{ background: 'rgba(17,26,20,0.5)' }}
-          >
-            <div>
-              <h3 className="text-2xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{feature.title}</h3>
-              <p className="mt-3 max-w-lg leading-7 text-[#8FB078]/60">
-                {feature.description}
-              </p>
-              <Link
-                href="/auth/signup"
-                className="mt-6 inline-flex items-center gap-2 font-semibold text-[#4A7C3A] transition hover:text-[#8FB078]"
+        <div
+          role="tablist"
+          aria-label="Recursos do EdRush"
+          onKeyDown={handleTabKeyDown}
+          className="mt-8 flex flex-wrap gap-2"
+        >
+          {features.map((item, index) => {
+            const isActive = index === activeFeature;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                id={`feature-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`feature-panel-${item.id}`}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => setActiveFeature(index)}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition ${
+                  isActive
+                    ? 'border-[#b8e62e] bg-[rgba(184,230,46,0.12)] text-[#d4f26a] shadow-[0_8px_24px_-10px_rgba(184,230,46,0.5)]'
+                    : 'border-[rgba(184,230,46,0.14)] text-[#9db09a] hover:border-[rgba(184,230,46,0.4)] hover:text-white'
+                }`}
               >
-                Começar a estudar
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
+                <Icon size={15} aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
-            <div className="rounded-xl border border-[#2D5016]/20 p-4 sm:p-5" style={{ background: 'rgba(10,15,13,0.8)' }}>
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#8FB078]/40">
-                {feature.id === 'questoes'
-                  ? 'Exemplos de questões'
-                  : feature.id === 'simulados'
-                    ? 'Seu simulado'
-                    : 'Desempenho por disciplina'}
-              </p>
-              <div className="divide-y divide-[#2D5016]/20">
-                {feature.rows.map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-center justify-between gap-4 py-3 text-sm"
-                  >
-                    <span className="text-[#8FB078]/80">{label}</span>
-                    <span className="shrink-0 font-semibold text-[#4A7C3A]">
-                      {feature.id === 'questoes' && <BookOpen className="mr-2 inline" size={15} aria-hidden="true" />}
-                      {feature.id === 'simulados' && <ClipboardCheck className="mr-2 inline" size={15} aria-hidden="true" />}
-                      {feature.id === 'acompanhamento' && <BarChart3 className="mr-2 inline" size={15} aria-hidden="true" />}
-                      {value}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <div
+          id={`feature-panel-${feature.id}`}
+          role="tabpanel"
+          aria-labelledby={`feature-tab-${feature.id}`}
+          className="ed-card mt-6 grid gap-8 p-5 sm:p-8 md:grid-cols-2 md:items-center"
+        >
+          <div>
+            <h3 className="font-display text-2xl font-bold text-white">{feature.title}</h3>
+            <p className="mt-3 max-w-lg leading-7 text-[#9db09a]">{feature.description}</p>
+            <button
+              type="button"
+              onClick={() => openModal('signup')}
+              className="mt-6 inline-flex items-center gap-2 font-bold text-[#b8e62e] transition hover:gap-3 hover:text-white"
+            >
+              Começar a estudar
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-[rgba(184,230,46,0.14)] bg-[rgba(7,11,8,0.8)] p-4 sm:p-5">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#9db09a]">
+              {feature.id === 'questoes'
+                ? 'Exemplos de questões'
+                : feature.id === 'simulados'
+                  ? 'Seu simulado'
+                  : 'Desempenho por disciplina'}
+            </p>
+            <div className="divide-y divide-[rgba(184,230,46,0.1)]">
+              {feature.rows.map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between gap-4 py-3 text-sm">
+                  <span className="text-[#c9d6c2]">{label}</span>
+                  <span className="shrink-0 font-bold text-[#d4f26a]">{value}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-[#2D5016]/20">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 text-sm text-[#8FB078]/50 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <section
+        id="como-funciona"
+        aria-labelledby="steps-title"
+        className="border-t border-[rgba(184,230,46,0.12)] py-16 sm:py-20"
+      >
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b8e62e]">Como funciona</p>
+            <h2 id="steps-title" className="font-display mt-3 text-3xl font-bold text-white sm:text-4xl">
+              Do zero à aprovação, sem complicação.
+            </h2>
+          </div>
+
+          <ol className="mt-10 grid gap-4 sm:grid-cols-3">
+            {steps.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <li key={step.title} className="ed-card ed-card-hover relative p-6">
+                  <span
+                    aria-hidden="true"
+                    className="font-display absolute right-5 top-4 text-5xl font-bold text-[rgba(184,230,46,0.12)]"
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a] shadow-[0_10px_24px_-8px_rgba(184,230,46,0.6)]">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <h3 className="font-display mt-5 text-lg font-bold text-white">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#9db09a]">{step.description}</p>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="ed-card ed-shine mt-10 flex flex-col items-center gap-5 p-8 text-center sm:p-10">
+            <h2 className="font-display max-w-xl text-3xl font-bold text-white sm:text-4xl">
+              Pronto para <span className="ed-text-gradient">começar hoje?</span>
+            </h2>
+            <p className="max-w-lg leading-7 text-[#9db09a]">
+              Crie sua conta em menos de um minuto e responda sua primeira questão agora.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={() => openModal('signup')} className="ed-btn-primary">
+                Criar conta grátis
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => openModal('login')} className="ed-btn-ghost">
+                Já tenho conta
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-[rgba(184,230,46,0.12)]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 text-sm text-[#9db09a] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>EdRush — preparação para concursos, acessível a todos.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/privacidade" className="transition hover:text-[#8FB078]">
-              Privacidade
-            </Link>
-            <Link href="/termos" className="transition hover:text-[#8FB078]">
-              Termos de Serviço
-            </Link>
-            <Link href="/auth/login" className="transition hover:text-[#8FB078]">
+            <Link href="/privacidade" className="transition hover:text-[#d4f26a]">Privacidade</Link>
+            <Link href="/termos" className="transition hover:text-[#d4f26a]">Termos de Serviço</Link>
+            <button type="button" onClick={() => openModal('login')} className="transition hover:text-[#d4f26a]">
               Entrar
-            </Link>
+            </button>
           </div>
         </div>
       </footer>
 
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
-      `}</style>
+      <AuthModal
+        open={modalMode !== null}
+        initialMode={modalMode ?? 'login'}
+        onClose={() => setModalMode(null)}
+      />
     </main>
   );
 }

@@ -2,14 +2,23 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, FormEvent, useEffect, useRef } from 'react';
+import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Suspense } from 'react';
 import {
-  Mail, Lock, Eye, EyeOff, ArrowRight, Loader2,
-  Zap, AlertCircle, User, BookOpen, BarChart2, Target
+  ArrowRight,
+  BarChart2,
+  BookOpen,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+  Zap,
 } from 'lucide-react';
 
 const PERKS = [
@@ -30,26 +39,6 @@ function SignupForm() {
   const [error, setError] = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const formRef = useRef<HTMLDivElement>(null);
-
-  // Animação de entrada
-  useEffect(() => {
-    if (!formRef.current) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('signup-animate-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    const elements = formRef.current.querySelectorAll('.signup-animate');
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -105,249 +94,203 @@ function SignupForm() {
     }
   };
 
+  const inputClass = (field: string) =>
+    `ed-input pl-11 pr-12 ${focusedField === field ? 'border-[rgba(184,230,46,0.55)]' : ''}`;
+
   return (
-    <div className="min-h-screen bg-[#0A0F0D] flex flex-col items-center justify-center p-4 relative overflow-hidden" ref={formRef}>
-      {/* Background grid sutil */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#070b08] p-4 text-[#f2f5ef] sm:p-6">
+      {/* Fundo: grade + glows */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
         style={{
-          backgroundImage: `linear-gradient(#4A7C3A 1px, transparent 1px), linear-gradient(90deg, #4A7C3A 1px, transparent 1px)`,
-          backgroundSize: '60px 60px'
+          backgroundImage: `linear-gradient(#b8e62e 1px, transparent 1px), linear-gradient(90deg, #b8e62e 1px, transparent 1px)`,
+          backgroundSize: '60px 60px',
         }}
       />
-
-      {/* Glow decorativo superior */}
       <div
-        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full blur-3xl opacity-15 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #4A7C3A, transparent 70%)' }}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #b8e62e, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 right-0 h-[380px] w-[520px] rounded-full opacity-10 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #e8c468, transparent 70%)' }}
       />
 
-      {/* Glow decorativo inferior */}
-      <div
-        className="absolute -bottom-32 right-0 w-[400px] h-[300px] rounded-full blur-3xl opacity-10 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #C9A961, transparent 70%)' }}
-      />
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Header */}
-        <div className="text-center mb-8 signup-animate opacity-0 translate-y-4 transition-all duration-600 ease-out">
-          <Link href="/" className="inline-block mb-6 hover:opacity-80 transition-opacity group">
-            <div className="flex items-center justify-center gap-2.5">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(74,124,58,0.3), rgba(45,80,22,0.2))',
-                  border: '1px solid rgba(143,176,120,0.3)'
-                }}
-              >
-                <Zap className="w-5 h-5 text-[#8FB078]" />
-              </div>
-              <span
-                className="text-2xl font-black tracking-tight"
-                style={{
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  background: 'linear-gradient(135deg, #FFFFFF 0%, #8FB078 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text'
-                }}
-              >
-                EdRush
+      <div className="relative z-10 w-full max-w-md">
+        <div className="ed-rise mb-8 text-center">
+          <Link href="/" className="group mb-6 inline-block">
+            <span className="flex items-center justify-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a] shadow-[0_10px_28px_-8px_rgba(184,230,46,0.7)] transition-transform group-hover:scale-105 group-hover:-rotate-6">
+                <Zap size={19} aria-hidden="true" />
               </span>
-            </div>
+              <span className="font-display text-2xl font-bold tracking-tight text-white">
+                Ed<span className="text-[#b8e62e]">Rush</span>
+              </span>
+            </span>
           </Link>
-          <h1
-            className="text-3xl sm:text-4xl font-black text-white mb-3"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
+          <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Crie sua conta
           </h1>
-          <p className="text-[#8FB078]/60 text-sm">Comece sua preparação hoje mesmo</p>
+          <p className="mt-2 text-sm text-[#9db09a]">Comece sua preparação hoje mesmo — grátis, sem cartão.</p>
         </div>
 
-        {/* Error Message */}
         {error && (
-          <div className="mb-6 p-4 rounded-xl flex items-start gap-3 signup-animate opacity-0 translate-y-4 transition-all duration-600 ease-out" style={{
-            background: 'rgba(184,92,58,0.1)',
-            border: '1px solid rgba(184,92,58,0.2)'
-          }}>
-            <AlertCircle className="w-5 h-5 text-[#B85C3A] shrink-0 mt-0.5" />
-            <p className="text-sm text-[#B85C3A]">{error}</p>
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-[rgba(255,107,74,0.4)] bg-[rgba(255,107,74,0.1)] p-4">
+            <span aria-hidden="true" className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#ff6b4a]" />
+            <p className="text-sm text-[#ffb59f]">{error}</p>
           </div>
         )}
 
-        {/* Form Card */}
-        <div
-          className="rounded-3xl p-8 signup-animate opacity-0 translate-y-4 transition-all duration-600 ease-out"
-          style={{
-            background: 'linear-gradient(145deg, rgba(17,26,20,0.95), rgba(13,20,16,0.9))',
-            border: '1px solid rgba(74,124,58,0.15)',
-            boxShadow: '0 20px 60px -12px rgba(0,0,0,0.5)'
-          }}
-        >
+        <div className="ed-card ed-rise p-6 sm:p-8" style={{ animationDelay: '80ms' }}>
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Name Field */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#8FB078]/60 uppercase tracking-wider block">Nome Completo</label>
-              <div
-                className="relative group transition-all duration-300"
-                style={{
-                  boxShadow: focusedField === 'name' ? '0 0 0 2px rgba(74,124,58,0.3)' : 'none'
-                }}
-              >
-                <User className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 transition-colors duration-200 ${focusedField === 'name' ? 'text-[#4A7C3A]' : 'text-[#8FB078]/30'}`} />
+              <label htmlFor="signup-name" className="ed-label">Nome completo</label>
+              <div className="relative">
+                <User
+                  size={16}
+                  aria-hidden="true"
+                  className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
+                    focusedField === 'name' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
+                  }`}
+                />
                 <input
+                  id="signup-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
-                  className="w-full rounded-xl py-3 pl-11 pr-4 text-white placeholder-[#8FB078]/30 focus:outline-none transition-all duration-200"
-                  style={{
-                    background: 'rgba(10,15,13,0.8)',
-                    border: `1px solid ${focusedField === 'name' ? 'rgba(74,124,58,0.5)' : 'rgba(74,124,58,0.12)'}`
-                  }}
+                  className={inputClass('name')}
                   placeholder="Seu nome"
                   required
+                  autoComplete="name"
                 />
               </div>
             </div>
 
-            {/* Email Field */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#8FB078]/60 uppercase tracking-wider block">Email</label>
-              <div
-                className="relative group transition-all duration-300"
-                style={{
-                  boxShadow: focusedField === 'email' ? '0 0 0 2px rgba(74,124,58,0.3)' : 'none'
-                }}
-              >
-                <Mail className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 transition-colors duration-200 ${focusedField === 'email' ? 'text-[#4A7C3A]' : 'text-[#8FB078]/30'}`} />
+              <label htmlFor="signup-email" className="ed-label">Email</label>
+              <div className="relative">
+                <Mail
+                  size={16}
+                  aria-hidden="true"
+                  className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
+                    focusedField === 'email' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
+                  }`}
+                />
                 <input
+                  id="signup-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
-                  className="w-full rounded-xl py-3 pl-11 pr-4 text-white placeholder-[#8FB078]/30 focus:outline-none transition-all duration-200"
-                  style={{
-                    background: 'rgba(10,15,13,0.8)',
-                    border: `1px solid ${focusedField === 'email' ? 'rgba(74,124,58,0.5)' : 'rgba(74,124,58,0.12)'}`
-                  }}
+                  className={inputClass('email')}
                   placeholder="seu@email.com"
                   required
+                  autoComplete="email"
                 />
               </div>
             </div>
 
-            {/* Password Field */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#8FB078]/60 uppercase tracking-wider block">Senha</label>
-              <div
-                className="relative group transition-all duration-300"
-                style={{
-                  boxShadow: focusedField === 'password' ? '0 0 0 2px rgba(74,124,58,0.3)' : 'none'
-                }}
-              >
-                <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 transition-colors duration-200 ${focusedField === 'password' ? 'text-[#4A7C3A]' : 'text-[#8FB078]/30'}`} />
+              <label htmlFor="signup-password" className="ed-label">Senha</label>
+              <div className="relative">
+                <Lock
+                  size={16}
+                  aria-hidden="true"
+                  className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
+                    focusedField === 'password' ? 'text-[#b8e62e]' : 'text-[#9db09a]'
+                  }`}
+                />
                 <input
+                  id="signup-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => setFocusedField(null)}
-                  className="w-full rounded-xl py-3 pl-11 pr-12 text-white placeholder-[#8FB078]/30 focus:outline-none transition-all duration-200"
-                  style={{
-                    background: 'rgba(10,15,13,0.8)',
-                    border: `1px solid ${focusedField === 'password' ? 'rgba(74,124,58,0.5)' : 'rgba(74,124,58,0.12)'}`
-                  }}
+                  className={inputClass('password')}
                   placeholder="Mínimo 8 caracteres"
                   required
                   minLength={8}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8FB078]/30 hover:text-[#8FB078] transition-colors"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-pressed={showPassword}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#9db09a] transition hover:text-[#b8e62e]"
                 >
-                  {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
+                  {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>
               </div>
+              <p className="flex items-center gap-1.5 text-xs text-[#9db09a]" aria-live="polite">
+                <CheckCircle2 size={13} className={password.length >= 8 ? 'text-[#b8e62e]' : ''} aria-hidden="true" />
+                {password.length >= 8 ? 'Senha forte o suficiente.' : `${password.length}/8 caracteres — mínimo 8.`}
+              </p>
             </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-2"
-              style={{
-                background: isSubmitting ? 'rgba(45,80,22,0.3)' : 'linear-gradient(135deg, #2D5016, #4A7C3A)',
-                color: '#E8E8E8',
-                boxShadow: isSubmitting ? 'none' : '0 4px 20px -4px rgba(74,124,58,0.4)'
-              }}
-            >
+            <button type="submit" disabled={isSubmitting} className="ed-btn-primary ed-shine w-full">
               {isSubmitting ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
               ) : (
                 <>
-                  Criar Conta <ArrowRight className="w-5 h-5" />
+                  Criar conta grátis <ArrowRight size={18} aria-hidden="true" />
                 </>
               )}
             </button>
           </form>
         </div>
 
-        {/* Perks */}
-        <div className="mt-8 grid grid-cols-1 gap-3 signup-animate opacity-0 translate-y-4 transition-all duration-600 ease-out" style={{ transitionDelay: '200ms' }}>
-          {PERKS.map((perk, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 rounded-xl" style={{
-              background: 'rgba(17,26,20,0.5)',
-              border: '1px solid rgba(74,124,58,0.08)'
-            }}>
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{
-                background: 'rgba(45,80,22,0.2)',
-                border: '1px solid rgba(74,124,58,0.15)'
-              }}>
-                <perk.icon className="w-4 h-4 text-[#4A7C3A]" />
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {PERKS.map((perk) => {
+            const Icon = perk.icon;
+            return (
+              <div
+                key={perk.title}
+                className="ed-card ed-card-hover flex items-center gap-3 !rounded-2xl p-3.5 sm:flex-col sm:items-start sm:gap-2.5 sm:p-4"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[rgba(184,230,46,0.3)] bg-[rgba(184,230,46,0.1)] text-[#d4f26a]">
+                  <Icon size={16} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-white">{perk.title}</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-[#9db09a]">{perk.desc}</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-white">{perk.title}</p>
-                <p className="text-[10px] text-[#8FB078]/50 truncate">{perk.desc}</p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Footer Links */}
-        <p className="text-center text-[#8FB078]/50 mt-8 text-sm signup-animate opacity-0 translate-y-4 transition-all duration-600 ease-out" style={{ transitionDelay: '250ms' }}>
+        <p className="mt-8 text-center text-sm text-[#9db09a]">
           Já tem uma conta?{' '}
-          <Link href="/auth/login" className="text-[#4A7C3A] hover:text-[#8FB078] font-bold transition-colors">
+          <Link href="/auth/login" className="font-bold text-[#b8e62e] transition hover:text-white">
             Faça login
           </Link>
         </p>
+        <nav aria-label="Documentos legais" className="mt-4 flex justify-center gap-4 text-xs text-[#9db09a]">
+          <Link href="/privacidade" className="transition hover:text-white">Privacidade</Link>
+          <Link href="/termos" className="transition hover:text-white">Termos de Serviço</Link>
+        </nav>
       </div>
-
-      {/* Estilos para animação */}
-      <style>{`
-        .signup-animate-visible {
-          opacity: 1 !important;
-          transform: translateY(0) !important;
-        }
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
-      `}</style>
     </div>
   );
 }
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#0A0F0D] flex items-center justify-center">
-        <div className="relative">
-          <div className="w-12 h-12 border-4 border-[#2D5016]/30 border-t-[#4A7C3A] rounded-full animate-spin" />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#070b08]">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-[rgba(184,230,46,0.25)] border-t-[#b8e62e]" />
         </div>
-      </div>
-    }>
+      }
+    >
       <SignupForm />
     </Suspense>
   );
