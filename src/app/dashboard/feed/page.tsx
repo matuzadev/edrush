@@ -97,7 +97,7 @@ export default function FeedPage() {
   if (authLoading || !user) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-[var(--emerald-500)] animate-spin" />
+        <Loader2 className="w-10 h-10 text-[#b8e62e] animate-spin" />
       </div>
     );
   }
@@ -137,7 +137,7 @@ export default function FeedPage() {
         <main className="min-w-0 max-w-[680px] mx-auto w-full">
           {/* Header da seção */}
           <div className="mb-5">
-            <h1 className="text-2xl font-black text-white">Comunidade</h1>
+            <h1 className="text-2xl font-bold text-white">Comunidade</h1>
             <p className="text-sm text-slate-400 mt-1">
               Compartilhe seus estudos, resultados e descobertas com a comunidade.
             </p>
@@ -162,10 +162,10 @@ export default function FeedPage() {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className="flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition hover-lift"
+                  className="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition hover-lift"
                   style={{
-                    background: active ? 'rgba(16,185,129,0.15)' : 'transparent',
-                    color: active ? '#34d399' : '#64748b',
+                    background: active ? 'rgba(184,230,46,0.15)' : 'transparent',
+                    color: active ? '#d4f26a' : '#9db09a',
                     boxShadow: active ? 'var(--glow-emerald)' : 'none',
                   }}
                 >
@@ -178,7 +178,7 @@ export default function FeedPage() {
           {/* Lista de posts */}
           {loading ? (
             <div className="py-16 flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+              <Loader2 className="w-8 h-8 text-lime-400 animate-spin" />
             </div>
           ) : posts.length === 0 ? (
             <EmptyFeedState tab={tab} />
@@ -193,7 +193,7 @@ export default function FeedPage() {
                 />
               ))}
               <div ref={sentinelRef} className="h-10 flex items-center justify-center">
-                {loadingMore && <Loader2 className="w-5 h-5 text-emerald-500 animate-spin" />}
+                {loadingMore && <Loader2 className="w-5 h-5 text-lime-400 animate-spin" />}
                 {!hasMore && posts.length > 0 && (
                   <p className="text-xs text-slate-600">Você chegou ao fim do feed.</p>
                 )}
@@ -215,7 +215,7 @@ export default function FeedPage() {
               </p>
               <Link
                 href="/dashboard/feed/grupos"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-lime-300 hover:text-lime-200 transition"
               >
                 Explorar grupos
                 <ChevronRight size={12} />
@@ -236,10 +236,10 @@ export default function FeedPage() {
 
       {/* Mobile FAB */}
       <button
-        className="lg:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center text-slate-950 z-30 transition-all hover:scale-105 active:scale-95"
+        className="lg:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center text-[#070b08] z-30 transition-all hover:scale-105 active:scale-95"
         style={{
-          background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-          boxShadow: '0 8px 24px rgba(16,185,129,0.40)',
+          background: 'linear-gradient(135deg, #b8e62e, #4ade80)',
+          boxShadow: '0 8px 24px rgba(184,230,46,0.40)',
         }}
         onClick={() => {
           // Scroll para o composer no topo
@@ -266,8 +266,8 @@ function SideNavItem({
       href={href}
       className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition"
       style={{
-        background: active ? 'rgba(16,185,129,0.10)' : 'transparent',
-        color: active ? '#34d399' : '#94a3b8',
+        background: active ? 'rgba(184,230,46,0.10)' : 'transparent',
+        color: active ? '#d4f26a' : '#9db09a',
       }}
     >
       <Icon size={16} />
@@ -293,9 +293,9 @@ function RightCard({
       }}
     >
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">{title}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">{title}</h3>
         {cta && href && (
-          <Link href={href} className="text-[10px] font-bold text-emerald-400 hover:text-emerald-300">
+          <Link href={href} className="text-[10px] font-bold text-lime-300 hover:text-lime-200">
             {cta}
           </Link>
         )}
@@ -324,13 +324,13 @@ function EmptyFeedState({ tab }: { tab: FeedTab }) {
       <div
         className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-3"
         style={{
-          background: 'linear-gradient(135deg, rgba(16,185,129,0.20), rgba(6,182,212,0.10))',
-          border: '1px solid rgba(16,185,129,0.30)',
+          background: 'linear-gradient(135deg, rgba(184,230,46,0.20), rgba(74,222,128,0.10))',
+          border: '1px solid rgba(184,230,46,0.30)',
         }}
       >
-        <Newspaper className="text-emerald-300 w-7 h-7" />
+        <Newspaper className="text-lime-200 w-7 h-7" />
       </div>
-      <p className="text-sm font-black text-white">{m.title}</p>
+      <p className="text-sm font-bold text-white">{m.title}</p>
       <p className="text-xs text-slate-500 mt-1">{m.sub}</p>
     </div>
   );

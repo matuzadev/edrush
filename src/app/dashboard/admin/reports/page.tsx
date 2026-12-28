@@ -265,16 +265,16 @@ export default async function AdminReportsPage(props: {
   const { reports, pendingCount, ready } = await loadReports(status);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200">
+    <div className="min-h-screen bg-[#070b08] text-slate-200">
       {/* Top bar */}
-      <nav className="bg-[#0f172a]/80 backdrop-blur-lg border-b border-white/5 sticky top-0 z-40 px-4 sm:px-6 h-16 flex justify-between items-center">
+      <nav className="bg-[#0e1510]/80 backdrop-blur-lg border-b border-white/5 sticky top-0 z-40 px-4 sm:px-6 h-16 flex justify-between items-center">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/dashboard" className="text-slate-400 hover:text-white transition shrink-0">
             <ChevronLeft className="w-5 h-5" />
           </Link>
           <Link
             href="/dashboard"
-            className="hidden sm:block text-lg font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent"
+            className="hidden sm:block text-lg font-bold bg-gradient-to-r from-lime-300 to-lime-300 bg-clip-text text-transparent"
           >
             EDRUSH
           </Link>
@@ -290,13 +290,13 @@ export default async function AdminReportsPage(props: {
         {/* Cabeçalho */}
         <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3 flex-wrap">
               Moderação
               <span className="text-slate-600">·</span>
               <span className="text-slate-300">Denúncias {TAB_LABELS[status]}</span>
               {pendingCount > 0 && (
                 <span
-                  className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full text-xs font-black tabular-nums"
+                  className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full text-xs font-bold tabular-nums"
                   style={{
                     background: 'linear-gradient(135deg, #f43f5e, #be123c)',
                     color: 'white',
@@ -327,28 +327,28 @@ export default async function AdminReportsPage(props: {
               <Link
                 key={tab}
                 href={`/dashboard/admin/reports?status=${tab}`}
-                className="flex-1 text-center px-3 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition"
+                className="flex-1 text-center px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition"
                 style={
                   active
                     ? {
                         background:
                           'linear-gradient(135deg, rgba(244,63,94,0.25), rgba(244,63,94,0.10))',
-                        color: '#fda4af',
+                        color: '#ffb59f',
                         border: '1px solid rgba(244,63,94,0.40)',
                         boxShadow: '0 0 12px rgba(244,63,94,0.20)',
                       }
                     : {
-                        color: '#94a3b8',
+                        color: '#9db09a',
                       }
                 }
               >
                 {TAB_LABELS[tab]}
                 {tab === 'pending' && pendingCount > 0 && (
                   <span
-                    className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black tabular-nums"
+                    className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold tabular-nums"
                     style={{
                       background: active ? 'rgba(244,63,94,0.40)' : 'rgba(244,63,94,0.15)',
-                      color: active ? 'white' : '#fda4af',
+                      color: active ? 'white' : '#ffb59f',
                     }}
                   >
                     {pendingCount}
@@ -410,14 +410,14 @@ function EmptyState({ status, ready }: { status: string; ready: boolean }) {
         <div
           className="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
           style={{
-            background: 'rgba(16,185,129,0.10)',
-            border: '1px solid rgba(16,185,129,0.30)',
-            boxShadow: '0 0 24px rgba(16,185,129,0.20)',
+            background: 'rgba(184,230,46,0.10)',
+            border: '1px solid rgba(184,230,46,0.30)',
+            boxShadow: '0 0 24px rgba(184,230,46,0.20)',
           }}
         >
-          <CheckCircle size={32} className="text-emerald-400" />
+          <CheckCircle size={32} className="text-lime-300" />
         </div>
-        <p className="text-base font-black text-white">
+        <p className="text-base font-bold text-white">
           Tudo limpo! Nenhuma denúncia pendente.
         </p>
         <p className="text-sm text-slate-500 mt-1">
@@ -443,7 +443,7 @@ function EmptyState({ status, ready }: { status: string; ready: boolean }) {
       >
         <Flag size={28} className="text-slate-500" />
       </div>
-      <p className="text-base font-black text-white">
+      <p className="text-base font-bold text-white">
         Nenhuma denúncia {status === 'resolved' ? 'resolvida' : 'dispensada'}.
       </p>
       <p className="text-sm text-slate-500 mt-1">

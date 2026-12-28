@@ -49,8 +49,8 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
   const options = isTrueFalse ? ['Verdadeiro', 'Falso'] : (question.options ?? []);
 
   const diffCfg = {
-    fácil: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    médio: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
+    fácil: 'bg-lime-400/15 text-lime-300 border-lime-400/30',
+    médio: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
     difícil: 'bg-red-500/15 text-red-400 border-red-500/30',
   }[question.difficulty ?? ''] ?? 'bg-slate-700/50 text-slate-400 border-slate-600';
 
@@ -66,7 +66,7 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
   };
 
   return (
-    <div className="bg-slate-900 border border-white/8 rounded-2xl overflow-hidden">
+    <div className="bg-[#0e1510] border border-white/8 rounded-2xl overflow-hidden">
       <style>{`
         @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
         .anim-up{animation:slideUp 0.22s ease-out forwards;}
@@ -87,7 +87,7 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
         </div>
         <button
           onClick={() => setSoundEnabled(s => !s)}
-          className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-400 hover:bg-slate-800 transition mt-0.5"
+          className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-400 hover:bg-[#131d15] transition mt-0.5"
           title={soundEnabled ? 'Desativar som' : 'Ativar som'}
         >
           {soundEnabled ? (
@@ -103,12 +103,12 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
         <div className="px-5 pb-3">
           <button
             onClick={() => setShowTip(s => !s)}
-            className="flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition"
+            className="flex items-center gap-1.5 text-sm font-semibold text-lime-300 hover:text-lime-200 transition"
           >
             💡 {showTip ? 'Ocultar dica' : 'Ver dica'}
           </button>
           {showTip && (
-            <p className="mt-2 text-sm text-yellow-300/80 bg-yellow-500/8 border border-yellow-500/20 rounded-xl px-4 py-3 leading-relaxed anim-up">
+            <p className="mt-2 text-sm text-yellow-300/80 bg-amber-400/8 border border-amber-400/20 rounded-xl px-4 py-3 leading-relaxed anim-up">
               {question.tip}
             </p>
           )}
@@ -125,13 +125,13 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
 
           let cls = '';
           if (showResult) {
-            if (isThisCorrect) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-200';
+            if (isThisCorrect) cls = 'bg-lime-400/15 border-lime-400 text-lime-100';
             else if (isThisWrong) cls = 'bg-red-500/15 border-red-500 text-red-300';
-            else cls = 'bg-slate-800/40 border-slate-700/50 text-slate-600';
+            else cls = 'bg-[#131d15]/40 border-slate-700/50 text-slate-600';
           } else if (isSelected) {
-            cls = 'bg-blue-500/15 border-blue-400 text-white scale-[1.01]';
+            cls = 'bg-lime-400/15 border-lime-300 text-white scale-[1.01]';
           } else {
-            cls = 'bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.99]';
+            cls = 'bg-[#131d15] border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.99]';
           }
 
           return (
@@ -146,14 +146,14 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
               {letter && (
                 <span className={`shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${
                   showResult
-                    ? isThisCorrect ? 'bg-emerald-500 text-slate-950' : isThisWrong ? 'bg-red-500 text-white' : 'bg-slate-700 text-slate-500'
-                    : isSelected ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-400'
+                    ? isThisCorrect ? 'bg-lime-400 text-[#070b08]' : isThisWrong ? 'bg-red-500 text-white' : 'bg-slate-700 text-slate-500'
+                    : isSelected ? 'bg-lime-400 text-white' : 'bg-slate-700 text-slate-400'
                 }`}>
                   {letter}
                 </span>
               )}
               <span className="leading-snug">{opt}</span>
-              {showResult && isThisCorrect && <span className="ml-auto text-emerald-400">✓</span>}
+              {showResult && isThisCorrect && <span className="ml-auto text-lime-300">✓</span>}
               {showResult && isThisWrong && <span className="ml-auto text-red-400">✕</span>}
             </button>
           );
@@ -162,13 +162,13 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
 
       {/* Result */}
       {showResult && (
-        <div className={`mx-5 mb-4 rounded-xl border-2 p-4 anim-up ${isCorrect ? 'bg-emerald-950/60 border-emerald-500/50' : 'bg-red-950/60 border-red-500/50'}`}>
-          <p className={`font-black text-base ${isCorrect ? 'text-emerald-400' : 'text-red-400'}`}>
+        <div className={`mx-5 mb-4 rounded-xl border-2 p-4 anim-up ${isCorrect ? 'bg-emerald-950/60 border-lime-400/50' : 'bg-red-950/60 border-red-500/50'}`}>
+          <p className={`font-black text-base ${isCorrect ? 'text-lime-300' : 'text-red-400'}`}>
             {isCorrect ? '✅ Correto!' : '❌ Resposta errada'}
           </p>
           {!isCorrect && (
             <p className="text-slate-300 text-sm mt-1">
-              Resposta certa: <span className="font-bold text-emerald-400">{question.correctAnswer}</span>
+              Resposta certa: <span className="font-bold text-lime-300">{question.correctAnswer}</span>
             </p>
           )}
         </div>
@@ -181,10 +181,10 @@ export function QuestionModal({ question, onClose, onSubmit, isLoading }: Questi
           disabled={!selectedAnswer || showResult || isLoading}
           className={`w-full py-3.5 font-black rounded-xl transition-all text-base ${
             showResult
-              ? 'bg-slate-800 text-slate-600 cursor-not-allowed'
+              ? 'bg-[#131d15] text-slate-600 cursor-not-allowed'
               : selectedAnswer && !isLoading
-              ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-[0.98] shadow-lg shadow-emerald-500/20'
-              : 'bg-slate-800 text-slate-600 cursor-not-allowed'
+              ? 'bg-lime-400 hover:bg-lime-300 text-[#070b08] active:scale-[0.98] shadow-lg shadow-lime-400/20'
+              : 'bg-[#131d15] text-slate-600 cursor-not-allowed'
           }`}
         >
           {isLoading ? 'Carregando…' : showResult ? 'Próxima questão…' : 'Confirmar resposta'}

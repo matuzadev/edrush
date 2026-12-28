@@ -225,15 +225,15 @@ export default function SimuladoPlayPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-emerald-500"></div>
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-lime-400"></div>
       </div>
     );
   }
 
   if (loadError || questions.length === 0) {
     return (
-      <div className="min-h-screen bg-[#020617] px-4 flex items-center justify-center text-center">
+      <div className="min-h-screen bg-[#070b08] px-4 flex items-center justify-center text-center">
         <div>
           <p className="text-slate-200">{loadError ?? 'Nenhuma questão disponível.'}</p>
           <Button variant="secondary" className="mt-5" onClick={() => router.push('/dashboard/simulado')}>
@@ -251,12 +251,12 @@ export default function SimuladoPlayPage() {
 
   if (isFinished) {
     return (
-      <div className="min-h-screen bg-[#020617] text-white">
+      <div className="min-h-screen bg-[#070b08] text-white">
         {/* Header */}
         <div className="px-4 py-4 md:px-6">
           <Link 
             href="/dashboard/simulado"
-            className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition"
+            className="inline-flex items-center gap-2 text-slate-400 hover:text-lime-300 transition"
           >
             <ChevronLeft className="w-5 h-5" />
             Voltar ao Simulado
@@ -267,7 +267,7 @@ export default function SimuladoPlayPage() {
         <div className="flex items-center justify-center min-h-[calc(100vh-100px)]">
           <div className="text-center max-w-md">
             <div className="mb-8">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mx-auto mb-6">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-lime-400 to-lime-500 flex items-center justify-center mx-auto mb-6">
                 <CheckCircle className="w-12 h-12 text-white" />
               </div>
             </div>
@@ -276,9 +276,9 @@ export default function SimuladoPlayPage() {
             <p className="text-slate-400 mb-8">Confira seu desempenho abaixo</p>
 
             {/* Pontuação */}
-            <div className="bg-gradient-to-r from-slate-900 to-slate-950 border border-white/10 rounded-lg p-8 mb-8">
+            <div className="bg-gradient-to-r from-[#0e1510] to-[#070b08] border border-white/10 rounded-lg p-8 mb-8">
               <p className="text-slate-400 text-sm mb-2">Sua Pontuação</p>
-              <p className="text-5xl font-bold text-emerald-400 mb-4">
+              <p className="text-5xl font-bold text-lime-300 mb-4">
                 {correctCount}/{questions.length}
               </p>
               <p className="text-slate-300 text-sm">
@@ -289,7 +289,7 @@ export default function SimuladoPlayPage() {
             {/* Análise */}
             <div className="grid grid-cols-2 gap-4 mb-8">
               <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-                <p className="text-emerald-400 text-2xl font-bold">{correctCount}</p>
+                <p className="text-lime-300 text-2xl font-bold">{correctCount}</p>
                 <p className="text-xs text-slate-400 mt-1">Corretas</p>
               </div>
               <div className="bg-white/5 border border-white/10 rounded-lg p-4">
@@ -330,14 +330,14 @@ export default function SimuladoPlayPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white pb-12">
+    <div className="min-h-screen bg-[#070b08] text-white pb-12">
       {/* Header com Progresso */}
-      <div className="sticky top-0 z-40 bg-[#020617]/95 backdrop-blur-sm border-b border-white/10 px-4 md:px-6 py-4">
+      <div className="sticky top-0 z-40 bg-[#070b08]/95 backdrop-blur-sm border-b border-white/10 px-4 md:px-6 py-4">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between mb-4">
             <Link 
               href="/dashboard/simulado"
-              className="text-slate-400 hover:text-emerald-400 transition"
+              className="text-slate-400 hover:text-lime-300 transition"
             >
               <ChevronLeft className="w-5 h-5" />
             </Link>
@@ -348,9 +348,9 @@ export default function SimuladoPlayPage() {
           </div>
           
           {/* Progress bar */}
-          <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+          <div className="w-full h-1 bg-[#131d15] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-lime-400 to-lime-300 transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -384,12 +384,12 @@ export default function SimuladoPlayPage() {
                   border-2 flex items-start gap-3
                   ${
                     showCorrect
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                      ? 'bg-lime-400/20 border-lime-400 text-lime-200'
                       : showIncorrect
                       ? 'bg-red-500/20 border-red-500 text-red-300'
                       : isSelected && !showResult
-                      ? 'bg-slate-700 border-emerald-500 text-white'
-                      : 'bg-slate-900/50 border-white/10 hover:border-white/30 text-slate-200 hover:text-white'
+                      ? 'bg-slate-700 border-lime-400 text-white'
+                      : 'bg-[#0e1510]/50 border-white/10 hover:border-white/30 text-slate-200 hover:text-white'
                   }
                   ${showResult ? 'cursor-not-allowed' : 'cursor-pointer'}
                 `}
@@ -411,8 +411,8 @@ export default function SimuladoPlayPage() {
             <div className="flex items-center gap-3 mb-3">
               {isAnswerCorrect ? (
                 <>
-                  <CheckCircle className="w-6 h-6 text-emerald-400" />
-                  <span className="font-semibold text-emerald-400">Resposta correta!</span>
+                  <CheckCircle className="w-6 h-6 text-lime-300" />
+                  <span className="font-semibold text-lime-300">Resposta correta!</span>
                 </>
               ) : (
                 <>

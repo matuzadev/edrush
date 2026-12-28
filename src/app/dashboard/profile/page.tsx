@@ -58,9 +58,9 @@ const TIER_GRADIENT: Record<string, string> = {
 };
 
 function accuracyColor(pct: number): string {
-  if (pct >= 80) return '#4A7C3A';
-  if (pct >= 60) return '#C9A961';
-  return '#B85C3A';
+  if (pct >= 80) return '#4ade80';
+  if (pct >= 60) return '#e8c468';
+  return '#ff6b4a';
 }
 
 type MasteryTier = {
@@ -73,15 +73,15 @@ type MasteryTier = {
 
 function getMasteryTier(accuracy: number): MasteryTier {
   if (accuracy >= 85) {
-    return { label: 'Domínio',     color: '#4A7C3A', accent: '#8FB078', glow: 'rgba(74,124,58,0.35)', Icon: Crown };
+    return { label: 'Domínio',     color: '#4ade80', accent: '#b8e62e', glow: 'rgba(184,230,46,0.35)', Icon: Crown };
   }
   if (accuracy >= 70) {
-    return { label: 'Avançado',    color: '#2D5016', accent: '#4A7C3A', glow: 'rgba(45,80,22,0.35)',  Icon: Sparkles };
+    return { label: 'Avançado',    color: '#22c55e', accent: '#4ade80', glow: 'rgba(34,197,94,0.35)',  Icon: Sparkles };
   }
   if (accuracy >= 55) {
-    return { label: 'Em evolução', color: '#C9A961', accent: '#D4BC7A', glow: 'rgba(201,169,97,0.35)',  Icon: Target };
+    return { label: 'Em evolução', color: '#e8c468', accent: '#D4BC7A', glow: 'rgba(232,196,104,0.35)',  Icon: Target };
   }
-  return     { label: 'Foco aqui',  color: '#B85C3A', accent: '#D47A5A', glow: 'rgba(184,92,58,0.35)',  Icon: AlertCircle };
+  return     { label: 'Foco aqui',  color: '#ff6b4a', accent: '#D47A5A', glow: 'rgba(184,92,58,0.35)',  Icon: AlertCircle };
 }
 
 function formatDisciplina(raw: string): string {
@@ -213,22 +213,22 @@ export default function ProfilePage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#0A0F0D] flex items-center justify-center">
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center">
         <div className="relative">
-          <div className="w-16 h-16 border-4 border-[#2D5016]/30 border-t-[#4A7C3A] rounded-full animate-spin" />
-          <div className="absolute inset-0 w-16 h-16 border-4 border-[#4A7C3A]/20 border-b-[#8FB078] rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
+          <div className="w-16 h-16 border-4 border-[#22c55e]/30 border-t-[#4ade80] rounded-full animate-spin" />
+          <div className="absolute inset-0 w-16 h-16 border-4 border-[#4ade80]/20 border-b-[#b8e62e] rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F0D] text-[#E8E8E8]" ref={containerRef}>
+    <div className="min-h-screen bg-[#070b08] text-[#f2f5ef]" ref={containerRef}>
       {/* Background grid sutil */}
       <div
         className="fixed inset-0 pointer-events-none opacity-[0.03]"
         style={{
-          backgroundImage: `linear-gradient(#4A7C3A 1px, transparent 1px), linear-gradient(90deg, #4A7C3A 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(#4ade80 1px, transparent 1px), linear-gradient(90deg, #4ade80 1px, transparent 1px)`,
           backgroundSize: '60px 60px'
         }}
       />
@@ -239,29 +239,29 @@ export default function ProfilePage() {
         {profileLoading ? (
           <div className="flex items-center justify-center py-32">
             <div className="relative">
-              <div className="w-16 h-16 border-4 border-[#2D5016]/30 border-t-[#4A7C3A] rounded-full animate-spin" />
+              <div className="w-16 h-16 border-4 border-[#22c55e]/30 border-t-[#4ade80] rounded-full animate-spin" />
             </div>
           </div>
         ) : error ? (
-          <div className="text-center py-32 text-[#8FB078]/60">{error}</div>
+          <div className="text-center py-32 text-[#b8e62e]/60">{error}</div>
         ) : (
           <div className="space-y-6">
             {/* ── Hero Card ── */}
             <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl" style={{
-              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
-              border: '1px solid rgba(74,124,58,0.2)'
+              background: 'linear-gradient(145deg, rgba(19,29,21,0.98), rgba(10,15,11,0.95))',
+              border: '1px solid rgba(184,230,46,0.2)'
             }}>
               {/* Glow decorativo */}
               <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-15 pointer-events-none"
-                style={{ background: 'radial-gradient(circle, #4A7C3A, transparent 70%)' }}
+                style={{ background: 'radial-gradient(circle, #4ade80, transparent 70%)' }}
               />
               <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-10 pointer-events-none"
-                style={{ background: 'radial-gradient(circle, #C9A961, transparent 70%)' }}
+                style={{ background: 'radial-gradient(circle, #e8c468, transparent 70%)' }}
               />
 
               {/* Banner gradiente */}
               <div className="h-28 sm:h-32" style={{
-                background: 'linear-gradient(135deg, rgba(45,80,22,0.4) 0%, rgba(74,124,58,0.2) 50%, rgba(201,169,97,0.1) 100%)'
+                background: 'linear-gradient(135deg, rgba(34,197,94,0.4) 0%, rgba(184,230,46,0.2) 50%, rgba(232,196,104,0.1) 100%)'
               }} />
 
               <div className="relative px-6 sm:px-8 pb-8 -mt-16">
@@ -272,11 +272,11 @@ export default function ProfilePage() {
                       <AvatarSelector selectedId={profile.avatar_id} size="lg" imageUrl={profile.foto_url} />
                     </AvatarBorder>
                     {/* Badge de nível */}
-                    <div className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full text-xs font-black border z-10" style={{
-                      backgroundColor: 'rgba(10,15,13,0.95)',
-                      borderColor: 'rgba(74,124,58,0.5)',
-                      color: '#8FB078',
-                      boxShadow: '0 0 12px rgba(74,124,58,0.3)'
+                    <div className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full text-xs font-bold border z-10" style={{
+                      backgroundColor: 'rgba(7,11,8,0.95)',
+                      borderColor: 'rgba(184,230,46,0.5)',
+                      color: '#b8e62e',
+                      boxShadow: '0 0 12px rgba(184,230,46,0.3)'
                     }}>
                       Nv {profile.level}
                     </div>
@@ -285,7 +285,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
                       onClick={copyProfileUrl}
-                      className="flex items-center gap-1.5 text-xs text-[#8FB078]/70 hover:text-[#8FB078] border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 rounded-xl px-4 py-2 transition-all"
+                      className="flex items-center gap-1.5 text-xs text-[#b8e62e]/70 hover:text-[#b8e62e] border border-[#22c55e]/30 hover:border-[#4ade80]/50 rounded-xl px-4 py-2 transition-all"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copiado!' : 'Compartilhar'}
@@ -293,7 +293,7 @@ export default function ProfilePage() {
                     <Link
                       href={`/perfil/${encodeURIComponent(displayName)}`}
                       target="_blank"
-                      className="text-xs text-[#8FB078]/70 hover:text-[#8FB078] border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 rounded-xl px-4 py-2 transition-all"
+                      className="text-xs text-[#b8e62e]/70 hover:text-[#b8e62e] border border-[#22c55e]/30 hover:border-[#4ade80]/50 rounded-xl px-4 py-2 transition-all"
                     >
                       Ver público
                     </Link>
@@ -303,7 +303,7 @@ export default function ProfilePage() {
                 {/* Nome e badges */}
                 <div className="mb-6">
                   <div className="flex items-center gap-3 flex-wrap mb-2">
-                    <h1 className="text-3xl sm:text-4xl font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                    <h1 className="text-3xl sm:text-4xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                       {displayName}
                     </h1>
                     {profile.equippedBadges && profile.equippedBadges.length > 0 && (
@@ -315,23 +315,23 @@ export default function ProfilePage() {
                         ))}
                       </div>
                     )}
-                    <span className="px-3 py-1 rounded-full text-xs font-black border" style={{
-                      background: 'rgba(45,80,22,0.3)',
-                      borderColor: 'rgba(74,124,58,0.4)',
-                      color: '#8FB078'
+                    <span className="px-3 py-1 rounded-full text-xs font-bold border" style={{
+                      background: 'rgba(34,197,94,0.3)',
+                      borderColor: 'rgba(184,230,46,0.4)',
+                      color: '#b8e62e'
                     }}>
                       {profile.levelName}
                     </span>
                     {profile.streak > 0 && (
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#C9A961] bg-[#C9A961]/10 border border-[#C9A961]/20 rounded-full px-3 py-1">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#e8c468] bg-[#e8c468]/10 border border-[#e8c468]/20 rounded-full px-3 py-1">
                         <Flame className="w-3.5 h-3.5" />
                         {profile.streak} dias
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-[#8FB078]/50 font-mono">/perfil/{displayName}</p>
+                  <p className="text-sm text-[#b8e62e]/50 font-mono">/perfil/{displayName}</p>
                   {profile.bio && (
-                    <p className="text-[#8FB078]/80 text-sm mt-3 leading-relaxed italic max-w-lg border-l-2 border-[#2D5016]/50 pl-4">
+                    <p className="text-[#b8e62e]/80 text-sm mt-3 leading-relaxed italic max-w-lg border-l-2 border-[#22c55e]/50 pl-4">
                       {profile.bio}
                     </p>
                   )}
@@ -339,30 +339,30 @@ export default function ProfilePage() {
 
                 {/* Barra de XP */}
                 <div className="mb-6 p-5 rounded-2xl" style={{
-                  background: 'linear-gradient(135deg, rgba(45,80,22,0.15), rgba(17,26,20,0.5))',
-                  border: '1px solid rgba(74,124,58,0.15)'
+                  background: 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(19,29,21,0.5))',
+                  border: '1px solid rgba(184,230,46,0.15)'
                 }}>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-[#8FB078]/60 uppercase tracking-widest">
+                    <span className="text-xs font-bold text-[#b8e62e]/60 uppercase tracking-widest">
                       Progresso de nível
                     </span>
-                    <span className="text-sm font-black text-[#4A7C3A]">
+                    <span className="text-sm font-bold text-[#4ade80]">
                       {profile.xp.toLocaleString('pt-BR')} XP
                     </span>
                   </div>
-                  <div className="h-3 bg-[#0A0F0D] rounded-full overflow-hidden border border-[#2D5016]/30">
+                  <div className="h-3 bg-[#070b08] rounded-full overflow-hidden border border-[#22c55e]/30">
                     <div
                       className="h-full rounded-full transition-all duration-1000 ease-out relative"
                       style={{
                         width: `${profile.xpProgressPct}%`,
-                        background: 'linear-gradient(90deg, #2D5016, #4A7C3A, #8FB078)',
-                        boxShadow: '0 0 16px rgba(74,124,58,0.4)'
+                        background: 'linear-gradient(90deg, #22c55e, #4ade80, #b8e62e)',
+                        boxShadow: '0 0 16px rgba(184,230,46,0.4)'
                       }}
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
                     </div>
                   </div>
-                  <div className="flex justify-between mt-2 text-[11px] text-[#8FB078]/40">
+                  <div className="flex justify-between mt-2 text-[11px] text-[#b8e62e]/40">
                     <span>{profile.xpIntoLevel.toLocaleString('pt-BR')} / {profile.xpNeeded.toLocaleString('pt-BR')} XP</span>
                     <span>+{(profile.xpNeeded - profile.xpIntoLevel).toLocaleString('pt-BR')} para Nível {profile.level + 1}</span>
                   </div>
@@ -370,43 +370,43 @@ export default function ProfilePage() {
 
                 {/* Welcome Kit */}
                 {profile.hasWelcomeKit && (
-                  <div className="mb-6 overflow-hidden rounded-2xl border border-[#C9A961]/20" style={{
-                    background: 'linear-gradient(135deg, rgba(201,169,97,0.08), rgba(45,80,22,0.05))'
+                  <div className="mb-6 overflow-hidden rounded-2xl border border-[#e8c468]/20" style={{
+                    background: 'linear-gradient(135deg, rgba(232,196,104,0.08), rgba(34,197,94,0.05))'
                   }}>
-                    <div className="flex items-center gap-3 border-b border-[#C9A961]/10 px-5 py-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C9A961]/10 text-[#C9A961]">
+                    <div className="flex items-center gap-3 border-b border-[#e8c468]/10 px-5 py-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8c468]/10 text-[#e8c468]">
                         <Gift className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-black uppercase tracking-wider text-[#C9A961]">Kit de boas-vindas</p>
-                        <p className="text-[11px] text-[#8FB078]/50">Sua jornada começou com recompensas especiais.</p>
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#e8c468]">Kit de boas-vindas</p>
+                        <p className="text-[11px] text-[#b8e62e]/50">Sua jornada começou com recompensas especiais.</p>
                       </div>
                       <Link
                         href="/dashboard/inventario"
-                        className="ml-auto hidden items-center gap-1 text-xs font-bold text-[#4A7C3A] hover:text-[#8FB078] sm:flex transition-colors"
+                        className="ml-auto hidden items-center gap-1 text-xs font-bold text-[#4ade80] hover:text-[#b8e62e] sm:flex transition-colors"
                       >
                         Ver inventário <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
-                    <div className="grid grid-cols-3 divide-x divide-[#C9A961]/10">
+                    <div className="grid grid-cols-3 divide-x divide-[#e8c468]/10">
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Gem className="h-4 w-4 shrink-0 text-[#8FB078]" />
-                        <span className="text-[11px] font-bold text-[#E8E8E8]">500 cristais</span>
+                        <Gem className="h-4 w-4 shrink-0 text-[#b8e62e]" />
+                        <span className="text-[11px] font-bold text-[#f2f5ef]">500 cristais</span>
                       </div>
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Zap className="h-4 w-4 shrink-0 text-[#4A7C3A]" />
-                        <span className="text-[11px] font-bold text-[#E8E8E8]">50 XP</span>
+                        <Zap className="h-4 w-4 shrink-0 text-[#4ade80]" />
+                        <span className="text-[11px] font-bold text-[#f2f5ef]">50 XP</span>
                       </div>
                       <div className="flex items-center justify-center gap-2 px-2 py-3 text-center">
-                        <Award className="h-4 w-4 shrink-0 text-[#C9A961]" />
-                        <span className="text-[11px] font-bold text-[#E8E8E8]">Medalha Recruta</span>
+                        <Award className="h-4 w-4 shrink-0 text-[#e8c468]" />
+                        <span className="text-[11px] font-bold text-[#f2f5ef]">Medalha Recruta</span>
                       </div>
                     </div>
                   </div>
                 )}
 
                 {saveError && (
-                  <p className="text-[#B85C3A] text-xs mb-4 bg-[#B85C3A]/10 border border-[#B85C3A]/20 rounded-xl px-4 py-3">
+                  <p className="text-[#ff6b4a] text-xs mb-4 bg-[#ff6b4a]/10 border border-[#ff6b4a]/20 rounded-xl px-4 py-3">
                     {saveError}
                   </p>
                 )}
@@ -421,9 +421,9 @@ export default function ProfilePage() {
                     }}
                     className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all hover:-translate-y-0.5"
                     style={{
-                      background: 'linear-gradient(135deg, #2D5016, #4A7C3A)',
-                      color: '#E8E8E8',
-                      boxShadow: '0 4px 20px -4px rgba(74,124,58,0.4)'
+                      background: 'linear-gradient(135deg, #22c55e, #4ade80)',
+                      color: '#f2f5ef',
+                      boxShadow: '0 4px 20px -4px rgba(184,230,46,0.4)'
                     }}
                   >
                     <Edit className="w-4 h-4" />
@@ -431,12 +431,12 @@ export default function ProfilePage() {
                   </button>
                   <button
                     onClick={() => setIsFriendsPopupOpen(true)}
-                    className="relative flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-[#8FB078] hover:text-white transition-all border border-[#2D5016]/30 hover:border-[#4A7C3A]/50 hover:bg-[#2D5016]/20"
+                    className="relative flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-[#b8e62e] hover:text-white transition-all border border-[#22c55e]/30 hover:border-[#4ade80]/50 hover:bg-[#22c55e]/20"
                   >
-                    <Users className="w-4 h-4 text-[#4A7C3A]" />
+                    <Users className="w-4 h-4 text-[#4ade80]" />
                     <span className="hidden sm:inline">Amigos</span>
                     {friendsCount !== null && friendsCount > 0 && (
-                      <span className="ml-1 min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-[#4A7C3A] text-[#0A0F0D]">
+                      <span className="ml-1 min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center bg-[#4ade80] text-[#070b08]">
                         {friendsCount}
                       </span>
                     )}
@@ -450,39 +450,39 @@ export default function ProfilePage() {
               href="/dashboard/referral"
               className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out group relative block overflow-hidden rounded-2xl"
               style={{
-                background: 'linear-gradient(135deg, rgba(45,80,22,0.3) 0%, rgba(10,15,13,0.9) 50%, rgba(74,124,58,0.15) 100%)',
-                border: '1px solid rgba(74,124,58,0.25)',
+                background: 'linear-gradient(135deg, rgba(34,197,94,0.3) 0%, rgba(7,11,8,0.9) 50%, rgba(184,230,46,0.15) 100%)',
+                border: '1px solid rgba(184,230,46,0.25)',
                 transitionDelay: '100ms'
               }}
             >
               <div className="absolute -left-12 -top-12 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-30"
-                style={{ background: 'radial-gradient(circle, #4A7C3A 0%, transparent 70%)' }}
+                style={{ background: 'radial-gradient(circle, #4ade80 0%, transparent 70%)' }}
               />
 
               <div className="relative flex items-center gap-4 px-6 py-5">
                 <div className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center" style={{
-                  background: 'linear-gradient(135deg, rgba(74,124,58,0.3), rgba(45,80,22,0.2))',
-                  border: '1px solid rgba(143,176,120,0.3)',
+                  background: 'linear-gradient(135deg, rgba(184,230,46,0.3), rgba(34,197,94,0.2))',
+                  border: '1px solid rgba(212,242,106,0.3)',
                   transform: 'rotate(-6deg)'
                 }}>
-                  <Gift size={22} className="text-[#8FB078]" strokeWidth={2.2} />
+                  <Gift size={22} className="text-[#b8e62e]" strokeWidth={2.2} />
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#4A7C3A] text-[#0A0F0D]">
+                    <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#4ade80] text-[#070b08]">
                       Bônus Exclusivo
                     </span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black leading-tight text-white group-hover:text-[#8FB078] transition-colors">
+                  <h3 className="text-base sm:text-lg font-bold leading-tight text-white group-hover:text-[#b8e62e] transition-colors">
                     Programa de Indicação
                   </h3>
-                  <p className="text-xs text-[#8FB078]/60 mt-0.5">
+                  <p className="text-xs text-[#b8e62e]/60 mt-0.5">
                     Convide amigos concurseiros para estudar gratuitamente no EdRush.
                   </p>
                 </div>
 
-                <div className="shrink-0 hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-xs transition-all group-hover:gap-2.5 bg-[#4A7C3A] text-[#0A0F0D]">
+                <div className="shrink-0 hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all group-hover:gap-2.5 bg-[#4ade80] text-[#070b08]">
                   Indicar agora
                   <ArrowRight size={14} strokeWidth={3} />
                 </div>
@@ -492,14 +492,14 @@ export default function ProfilePage() {
             {/* ── Stats Grid ── */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out" style={{ transitionDelay: '200ms' }}>
               {[
-                { label: 'Questões', value: profile.totalQuestionsAnswered?.toLocaleString('pt-BR') ?? '0', icon: Target, color: '#4A7C3A' },
-                { label: 'Precisão', value: `${profile.accuracy ?? 0}%`, icon: TrendingUp, color: '#8FB078' },
-                { label: 'Sessões', value: `${profile.totalSessions ?? 0}`, icon: Zap, color: '#C9A961' },
-                { label: 'Medalhas', value: `${profile.medals}/${profile.totalMedals}`, icon: Award, color: '#2D5016' }
+                { label: 'Questões', value: profile.totalQuestionsAnswered?.toLocaleString('pt-BR') ?? '0', icon: Target, color: '#4ade80' },
+                { label: 'Precisão', value: `${profile.accuracy ?? 0}%`, icon: TrendingUp, color: '#b8e62e' },
+                { label: 'Sessões', value: `${profile.totalSessions ?? 0}`, icon: Zap, color: '#e8c468' },
+                { label: 'Medalhas', value: `${profile.medals}/${profile.totalMedals}`, icon: Award, color: '#22c55e' }
               ].map((stat, i) => (
                 <div key={i} className="p-5 rounded-2xl text-center" style={{
-                  background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
-                  border: '1px solid rgba(74,124,58,0.12)'
+                  background: 'linear-gradient(145deg, rgba(19,29,21,0.9), rgba(10,15,11,0.8))',
+                  border: '1px solid rgba(184,230,46,0.12)'
                 }}>
                   <div className="w-10 h-10 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{
                     background: `${stat.color}15`,
@@ -507,8 +507,8 @@ export default function ProfilePage() {
                   }}>
                     <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
                   </div>
-                  <p className="text-2xl font-black text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</p>
-                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">{stat.label}</p>
+                  <p className="text-2xl font-bold text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</p>
+                  <p className="text-[10px] font-bold text-[#b8e62e]/50 uppercase tracking-wider">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -516,26 +516,26 @@ export default function ProfilePage() {
             {/* ── Info Grid ── */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out" style={{ transitionDelay: '300ms' }}>
               <div className="p-5 rounded-2xl flex items-center gap-4" style={{
-                background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
-                border: '1px solid rgba(74,124,58,0.12)'
+                background: 'linear-gradient(145deg, rgba(19,29,21,0.9), rgba(10,15,11,0.8))',
+                border: '1px solid rgba(184,230,46,0.12)'
               }}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
-                  <Calendar className="w-5 h-5 text-[#4A7C3A]" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#22c55e]/20 border border-[#22c55e]/30">
+                  <Calendar className="w-5 h-5 text-[#4ade80]" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">Membro há</p>
+                  <p className="text-[10px] font-bold text-[#b8e62e]/50 uppercase tracking-wider">Membro há</p>
                   <p className="text-sm font-bold text-white">{formatAccountAge()}</p>
                 </div>
               </div>
               <div className="p-5 rounded-2xl flex items-center gap-4" style={{
-                background: 'linear-gradient(145deg, rgba(17,26,20,0.9), rgba(13,20,16,0.8))',
-                border: '1px solid rgba(74,124,58,0.12)'
+                background: 'linear-gradient(145deg, rgba(19,29,21,0.9), rgba(10,15,11,0.8))',
+                border: '1px solid rgba(184,230,46,0.12)'
               }}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
-                  <MapPin className="w-5 h-5 text-[#4A7C3A]" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#22c55e]/20 border border-[#22c55e]/30">
+                  <MapPin className="w-5 h-5 text-[#4ade80]" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-[#8FB078]/50 uppercase tracking-wider">Localização</p>
+                  <p className="text-[10px] font-bold text-[#b8e62e]/50 uppercase tracking-wider">Localização</p>
                   <p className="text-sm font-bold text-white">{profile.location || 'Não definida'}</p>
                 </div>
               </div>
@@ -544,15 +544,15 @@ export default function ProfilePage() {
             {/* ── Desempenho por Disciplina ── */}
             {byDisciplina.length > 0 && (
               <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl p-6" style={{
-                background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
-                border: '1px solid rgba(74,124,58,0.15)',
+                background: 'linear-gradient(145deg, rgba(19,29,21,0.98), rgba(10,15,11,0.95))',
+                border: '1px solid rgba(184,230,46,0.15)',
                 transitionDelay: '400ms'
               }}>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2D5016]/20 border border-[#2D5016]/30">
-                    <BookOpen className="w-5 h-5 text-[#4A7C3A]" />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#22c55e]/20 border border-[#22c55e]/30">
+                    <BookOpen className="w-5 h-5 text-[#4ade80]" />
                   </div>
-                  <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Desempenho por Disciplina</h3>
+                  <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Desempenho por Disciplina</h3>
                 </div>
 
                 <div className="space-y-3">
@@ -560,8 +560,8 @@ export default function ProfilePage() {
                     const tier = getMasteryTier(d.accuracy);
                     const volumePct = (d.answered / maxDisciplinaAnswered) * 100;
                     return (
-                      <div key={d.disciplina} className="group p-4 rounded-xl transition-all hover:bg-[#2D5016]/10" style={{
-                        border: '1px solid rgba(74,124,58,0.08)'
+                      <div key={d.disciplina} className="group p-4 rounded-xl transition-all hover:bg-[#22c55e]/10" style={{
+                        border: '1px solid rgba(184,230,46,0.08)'
                       }}>
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{
@@ -582,14 +582,14 @@ export default function ProfilePage() {
                                 </span>
                               </div>
                             </div>
-                            <div className="flex items-center gap-3 text-[11px] text-[#8FB078]/50 mb-2">
-                              <span><span className="font-bold text-[#8FB078] tabular-nums">{d.answered}</span> resp.</span>
-                              <span className="text-[#2D5016]">·</span>
+                            <div className="flex items-center gap-3 text-[11px] text-[#b8e62e]/50 mb-2">
+                              <span><span className="font-bold text-[#b8e62e] tabular-nums">{d.answered}</span> resp.</span>
+                              <span className="text-[#22c55e]">·</span>
                               <span><span className="font-bold tabular-nums" style={{ color: tier.accent }}>{d.correct}</span> acertos</span>
-                              <span className="text-[#2D5016]">·</span>
+                              <span className="text-[#22c55e]">·</span>
                               <span className="font-bold tabular-nums" style={{ color: tier.color }}>{d.accuracy}%</span>
                             </div>
-                            <div className="relative h-1.5 bg-[#0A0F0D] rounded-full overflow-hidden">
+                            <div className="relative h-1.5 bg-[#070b08] rounded-full overflow-hidden">
                               <div className="absolute inset-y-0 left-0 rounded-full transition-all duration-700" style={{
                                 width: `${volumePct}%`,
                                 background: `linear-gradient(90deg, ${tier.color}, ${tier.accent})`,
@@ -603,17 +603,17 @@ export default function ProfilePage() {
                   })}
                 </div>
 
-                <div className="mt-5 pt-4 flex items-center justify-center gap-4 flex-wrap border-t border-[#2D5016]/20">
+                <div className="mt-5 pt-4 flex items-center justify-center gap-4 flex-wrap border-t border-[#22c55e]/20">
                   {[
-                    { label: 'Domínio', min: '85%+', color: '#4A7C3A' },
-                    { label: 'Avançado', min: '70%+', color: '#2D5016' },
-                    { label: 'Em evolução', min: '55%+', color: '#C9A961' },
-                    { label: 'Foco aqui', min: '<55%', color: '#B85C3A' },
+                    { label: 'Domínio', min: '85%+', color: '#4ade80' },
+                    { label: 'Avançado', min: '70%+', color: '#22c55e' },
+                    { label: 'Em evolução', min: '55%+', color: '#e8c468' },
+                    { label: 'Foco aqui', min: '<55%', color: '#ff6b4a' },
                   ].map((t) => (
                     <div key={t.label} className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 6px ${t.color}88` }} />
-                      <span className="text-[10px] font-semibold text-[#8FB078]/50">
-                        {t.label} <span className="text-[#8FB078]/30 font-normal">({t.min})</span>
+                      <span className="text-[10px] font-semibold text-[#b8e62e]/50">
+                        {t.label} <span className="text-[#b8e62e]/30 font-normal">({t.min})</span>
                       </span>
                     </div>
                   ))}
@@ -623,18 +623,18 @@ export default function ProfilePage() {
 
             {/* ── Medalhas ── */}
             <div className="profile-animate opacity-0 translate-y-6 transition-all duration-700 ease-out relative overflow-hidden rounded-3xl p-6" style={{
-              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
-              border: '1px solid rgba(74,124,58,0.15)',
+              background: 'linear-gradient(145deg, rgba(19,29,21,0.98), rgba(10,15,11,0.95))',
+              border: '1px solid rgba(184,230,46,0.15)',
               transitionDelay: '500ms'
             }}>
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#C9A961]/10 border border-[#C9A961]/20">
-                    <Award size={18} className="text-[#C9A961]" />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#e8c468]/10 border border-[#e8c468]/20">
+                    <Award size={18} className="text-[#e8c468]" />
                   </div>
-                  <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Medalhas</h3>
+                  <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Medalhas</h3>
                 </div>
-                <span className="text-xs font-bold text-[#8FB078]/50 bg-[#2D5016]/20 border border-[#2D5016]/30 rounded-full px-3 py-1">
+                <span className="text-xs font-bold text-[#b8e62e]/50 bg-[#22c55e]/20 border border-[#22c55e]/30 rounded-full px-3 py-1">
                   {profile.medals} / {profile.totalMedals} desbloqueadas
                 </span>
               </div>
@@ -646,8 +646,8 @@ export default function ProfilePage() {
                     onClick={() => setActiveCategory(cat)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                       activeCategory === cat
-                        ? 'bg-[#4A7C3A] text-[#0A0F0D]'
-                        : 'bg-[#2D5016]/20 text-[#8FB078]/60 border border-[#2D5016]/30 hover:text-[#8FB078] hover:border-[#4A7C3A]/40'
+                        ? 'bg-[#4ade80] text-[#070b08]'
+                        : 'bg-[#22c55e]/20 text-[#b8e62e]/60 border border-[#22c55e]/30 hover:text-[#b8e62e] hover:border-[#4ade80]/40'
                     }`}
                   >
                     {cat}
@@ -664,8 +664,8 @@ export default function ProfilePage() {
                       title={m.description}
                       className="relative flex items-center gap-3 rounded-xl border px-4 py-3 transition-all overflow-hidden"
                       style={{
-                        background: m.unlocked ? TIER_GRADIENT[m.tier] : 'rgba(17,26,20,0.5)',
-                        borderColor: m.unlocked ? 'rgba(74,124,58,0.3)' : 'rgba(45,80,22,0.2)',
+                        background: m.unlocked ? TIER_GRADIENT[m.tier] : 'rgba(19,29,21,0.5)',
+                        borderColor: m.unlocked ? 'rgba(184,230,46,0.3)' : 'rgba(34,197,94,0.2)',
                         opacity: m.unlocked ? 1 : 0.5,
                         boxShadow: m.unlocked ? `0 0 12px ${TIER_GLOW[m.tier]}` : 'none'
                       }}
@@ -674,15 +674,15 @@ export default function ProfilePage() {
                         {m.icon}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-xs font-bold leading-tight truncate ${m.unlocked ? 'text-white' : 'text-[#8FB078]/40'}`}>
+                        <p className={`text-xs font-bold leading-tight truncate ${m.unlocked ? 'text-white' : 'text-[#b8e62e]/40'}`}>
                           {m.label}
                         </p>
-                        <p className="text-[10px] text-[#8FB078]/40 capitalize">{ts.label}</p>
+                        <p className="text-[10px] text-[#b8e62e]/40 capitalize">{ts.label}</p>
                       </div>
                       {m.unlocked ? (
-                        <span className="text-xs font-black shrink-0 text-[#4A7C3A]">✓</span>
+                        <span className="text-xs font-bold shrink-0 text-[#4ade80]">✓</span>
                       ) : (
-                        <Lock className="w-3.5 h-3.5 shrink-0 text-[#2D5016]/50" />
+                        <Lock className="w-3.5 h-3.5 shrink-0 text-[#22c55e]/50" />
                       )}
                     </div>
                   );
@@ -720,7 +720,7 @@ export default function ProfilePage() {
       {isFriendsPopupOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(10,15,13,0.9)', backdropFilter: 'blur(8px)' }}
+          style={{ background: 'rgba(7,11,8,0.9)', backdropFilter: 'blur(8px)' }}
           role="dialog"
           aria-modal="true"
           aria-label="Amigos"
@@ -735,32 +735,32 @@ export default function ProfilePage() {
           <div
             className="relative w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden rounded-2xl"
             style={{
-              background: 'linear-gradient(145deg, rgba(17,26,20,0.98), rgba(13,20,16,0.95))',
-              border: '1px solid rgba(74,124,58,0.2)',
+              background: 'linear-gradient(145deg, rgba(19,29,21,0.98), rgba(10,15,11,0.95))',
+              border: '1px solid rgba(184,230,46,0.2)',
               boxShadow: '0 20px 60px -12px rgba(0,0,0,0.7)',
               animation: 'friendsPopupEnter 0.2s ease-out'
             }}
           >
-            <div className="shrink-0 flex items-center gap-3 px-5 pt-5 pb-4 border-b border-[#2D5016]/20">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#2D5016]/20 border border-[#2D5016]/30">
-                <Users size={16} className="text-[#4A7C3A]" strokeWidth={2.2} />
+            <div className="shrink-0 flex items-center gap-3 px-5 pt-5 pb-4 border-b border-[#22c55e]/20">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#22c55e]/20 border border-[#22c55e]/30">
+                <Users size={16} className="text-[#4ade80]" strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-black text-white text-base leading-tight">Seus amigos</h3>
-                <p className="text-[11px] text-[#8FB078]/50">
+                <h3 className="font-bold text-white text-base leading-tight">Seus amigos</h3>
+                <p className="text-[11px] text-[#b8e62e]/50">
                   {friendsCount === null ? '…' : `${friendsCount} ${friendsCount === 1 ? 'pessoa' : 'pessoas'}`}
                 </p>
               </div>
               <button
                 onClick={() => { setIsFriendsPopupOpen(false); setIsAddFriendsOpen(true); }}
-                className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#4A7C3A] text-[#0A0F0D] hover:bg-[#8FB078]"
+                className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#4ade80] text-[#070b08] hover:bg-[#b8e62e]"
               >
-                <span className="text-base leading-none font-black">+</span>
+                <span className="text-base leading-none font-bold">+</span>
                 <span className="hidden sm:inline">Encontrar</span>
               </button>
               <button
                 onClick={() => setIsFriendsPopupOpen(false)}
-                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[#8FB078]/50 hover:text-white hover:bg-[#2D5016]/20 transition"
+                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-[#b8e62e]/50 hover:text-white hover:bg-[#22c55e]/20 transition"
                 aria-label="Fechar"
               >
                 <X className="w-4 h-4" />

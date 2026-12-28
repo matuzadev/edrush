@@ -143,12 +143,12 @@ export default async function GrupoPage({
   const accent = group.accent;
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200">
+    <div className="min-h-screen bg-[#070b08] text-slate-200">
       <main className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
         {/* Voltar */}
         <Link
           href="/dashboard/feed/grupos"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-emerald-300 transition mb-6"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-lime-200 transition mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
           Voltar para grupos
@@ -170,7 +170,7 @@ export default async function GrupoPage({
           />
           <div className="relative flex flex-col sm:flex-row sm:items-start gap-5">
             <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 text-slate-950 font-black text-base"
+              className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 text-[#070b08] font-bold text-base"
               style={{
                 background: accent.gradient,
                 boxShadow: `0 0 24px ${accent.glow}`,
@@ -198,13 +198,13 @@ export default async function GrupoPage({
                     Privado
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md bg-lime-400/10 border border-lime-400/30 text-lime-200">
                     <Globe className="w-3 h-3" />
                     Público
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
                 {group.name}
               </h1>
               {group.description && (
@@ -294,10 +294,10 @@ function MemberItem({ member, accentColor }: { member: GroupMember; accentColor:
   return (
     <li className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition">
       <div
-        className="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm shrink-0"
+        className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0"
         style={{
           background: `linear-gradient(135deg, ${accentColor}, ${accentColor}80)`,
-          color: '#020617',
+          color: '#070b08',
         }}
       >
         {initial}
@@ -312,7 +312,7 @@ function MemberItem({ member, accentColor }: { member: GroupMember; accentColor:
         <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
       )}
       {member.role === 'moderator' && (
-        <Shield className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+        <Shield className="w-3.5 h-3.5 text-lime-300 shrink-0" />
       )}
     </li>
   );

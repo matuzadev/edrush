@@ -59,9 +59,9 @@ export default function SimuladoPage() {
   const progress = totalQuestions > 0 ? Math.round((completedQuestions / totalQuestions) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#020617] pb-12 text-white">
+    <div className="min-h-screen bg-[#070b08] pb-12 text-white">
       <div className="px-4 py-4 md:px-6">
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-400 transition hover:text-emerald-400">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-400 transition hover:text-lime-300">
           <ChevronLeft className="h-5 w-5" />
           Voltar
         </Link>
@@ -79,7 +79,7 @@ export default function SimuladoPage() {
       <main className="mx-auto max-w-5xl px-4 md:px-6">
         {loading ? (
           <div className="flex min-h-56 items-center justify-center">
-            <Loader2 className="h-10 w-10 animate-spin text-emerald-400" />
+            <Loader2 className="h-10 w-10 animate-spin text-lime-300" />
           </div>
         ) : error ? (
           <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center">
@@ -122,7 +122,7 @@ export default function SimuladoPage() {
 function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
-      <p className="text-2xl font-bold text-emerald-400">{value}</p>
+      <p className="text-2xl font-bold text-lime-300">{value}</p>
       <p className="mt-1 text-xs text-slate-400">{label}</p>
     </div>
   );

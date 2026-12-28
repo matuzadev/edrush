@@ -195,19 +195,19 @@ function StudyPageContent() {
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-[var(--emerald-500)]"></div>
+      <div className="flex min-h-screen items-center justify-center bg-[#070b08]">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-[rgba(184,230,46,0.2)] border-t-[#b8e62e]" />
       </div>
     );
   }
 
   if (isBlockMode && blockLoading) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#070b08] px-4">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-[var(--emerald-500)] mx-auto mb-4" />
-          <p className="text-slate-300 font-bold">Preparando seu bloco</p>
-          <p className="text-slate-500 text-sm mt-1">{disciplina} · {quantidade} questões</p>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[rgba(184,230,46,0.2)] border-t-[#b8e62e]" />
+          <p className="font-bold text-white">Preparando seu bloco</p>
+          <p className="mt-1 text-sm text-[#9db09a]">{disciplina} · {quantidade} questões</p>
         </div>
       </div>
     );
@@ -215,22 +215,22 @@ function StudyPageContent() {
 
   if (sessionQuestions.length === 0) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-4">
-        <div className="text-center max-w-md">
-          <div className="w-14 h-14 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center mx-auto mb-4">
-            <BookOpen className="w-7 h-7 text-slate-500" />
+      <div className="flex min-h-screen items-center justify-center bg-[#070b08] px-4">
+        <div className="max-w-md text-center">
+          <div className="ed-card mx-auto mb-4 flex h-14 w-14 items-center justify-center !rounded-2xl">
+            <BookOpen className="h-7 w-7 text-[#9db09a]" />
           </div>
-          <p className="text-white font-black text-lg">
+          <p className="font-display text-lg font-bold text-white">
             Nenhuma questão encontrada
           </p>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="mt-1 text-sm text-[#9db09a]">
             {isBlockMode
               ? 'Tente reabrir o seletor e ajustar os filtros do bloco.'
               : 'Não há questões cadastradas para esta matéria ainda.'}
           </p>
           <button
             onClick={() => router.back()}
-            className="mt-5 px-5 py-2.5 rounded-xl text-sm font-black text-[var(--emerald-400)] transition input-modern border-[var(--emerald-500)]/30 hover:border-[var(--emerald-400)] hover:shadow-[var(--glow-emerald)]"
+            className="ed-btn-ghost mt-5 !px-5 !py-2.5 !text-sm"
           >
             Voltar
           </button>
@@ -243,31 +243,31 @@ function StudyPageContent() {
   const progress = ((currentQuestionIndex + 1) / sessionQuestions.length) * 100;
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      {/* Header Estilo Duolingo (Barra de Progresso) */}
-      <nav className="max-w-4xl mx-auto px-6 py-6 flex items-center gap-6">
-        <Link href="/dashboard/trilha">
-          <X className="w-6 h-6 text-slate-500 hover:text-[var(--fg)] transition" />
+    <div className="ed-page">
+      {/* Header: barra de progresso */}
+      <nav className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-6 sm:px-6">
+        <Link
+          href="/dashboard/trilha"
+          aria-label="Sair da sessão"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(184,230,46,0.14)] text-[#9db09a] transition hover:border-[rgba(184,230,46,0.35)] hover:text-white"
+        >
+          <X className="h-5 w-5" />
         </Link>
-        <div className="flex-1 h-4 bg-slate-800 rounded-full overflow-hidden border border-white/5">
-          <div 
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
+        <div className="ed-progress-track flex-1" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da sessão">
+          <div className="ed-progress-fill" style={{ width: `${progress}%` }} />
         </div>
-        <div className="flex items-center gap-2 text-emerald-400 font-bold">
-          <Target className="w-5 h-5" />
+        <div className="flex shrink-0 items-center gap-2 font-bold text-[#d4f26a]">
+          <Target className="h-5 w-5" aria-hidden="true" />
           {correctAnswers}
         </div>
       </nav>
 
-      <main className="max-w-4xl mx-auto px-6 py-12">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         {!isFinished ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Info do Capítulo */}
-            <div className="flex items-center gap-3 text-slate-400 mb-4">
-              <BookOpen className="w-4 h-4" />
-              <span className="text-sm font-medium uppercase tracking-widest">
+          <div className="space-y-8">
+            <div className="mb-4 flex items-center gap-3 text-[#9db09a]">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span className="text-sm font-semibold uppercase tracking-widest">
                 {subject} • Questão {currentQuestionIndex + 1} de {sessionQuestions.length}
               </span>
             </div>
@@ -280,48 +280,41 @@ function StudyPageContent() {
             />
           </div>
         ) : (
-          /* Tela de Finalização Estilo Duolingo */
-          <div className="text-center py-20 space-y-8 animate-in zoom-in-95 duration-500">
-            <div className="relative inline-block">
-              <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full" />
-              <Trophy className="w-24 h-24 text-yellow-500 relative z-10 mx-auto" />
-            </div>
-            
-            <div>
-              <h2 className="text-4xl font-black text-white mb-2">Lição Concluída!</h2>
-              <p className="text-slate-400">Você está cada vez mais perto da sua farda.</p>
+          /* Tela de finalização */
+          <div className="ed-card ed-rise mx-auto max-w-lg p-8 text-center sm:p-10">
+            <div className="relative mx-auto inline-block">
+              <div className="absolute inset-0 rounded-full bg-[#b8e62e]/20 blur-3xl" aria-hidden="true" />
+              <span className="relative z-10 flex h-20 w-20 items-center justify-center rounded-3xl bg-[linear-gradient(135deg,#b8e62e,#22c55e)] text-[#10160a] shadow-[0_16px_40px_-10px_rgba(184,230,46,0.6)]">
+                <Trophy className="h-10 w-10" aria-hidden="true" />
+              </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
-              <div className="bg-slate-900 p-6 rounded-2xl border border-white/5">
-                <p className="text-emerald-400 text-3xl font-black">{Math.round((correctAnswers/sessionQuestions.length)*100)}%</p>
-                <p className="text-slate-500 text-xs uppercase font-bold">Precisão</p>
+            <h2 className="font-display mt-6 text-3xl font-bold text-white sm:text-4xl">Lição concluída!</h2>
+            <p className="mt-2 text-[#9db09a]">Você está cada vez mais perto da sua farda.</p>
+
+            <div className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-4">
+              <div className="ed-stat-card !p-5">
+                <p className="font-display text-3xl font-bold text-[#d4f26a]">
+                  {Math.round((correctAnswers / sessionQuestions.length) * 100)}%
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#9db09a]">Precisão</p>
               </div>
-              <div className="bg-slate-900 p-6 rounded-2xl border border-white/5">
-                <p className="text-blue-400 text-3xl font-black">+{sessionQuestions.length * 20}</p>
-                <p className="text-slate-500 text-xs uppercase font-bold">XP Ganho</p>
+              <div className="ed-stat-card !p-5">
+                <p className="font-display text-3xl font-bold text-[#e8c468]">+{sessionQuestions.length * 20}</p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#9db09a]">XP ganho</p>
               </div>
             </div>
 
-            {/* CTA: Compartilhar resultado no feed */}
             <button
               onClick={() => setShareOpen(true)}
-              className="inline-flex items-center justify-center gap-2 w-full max-w-sm py-3 rounded-2xl text-sm font-black text-emerald-200 transition-all hover:-translate-y-0.5"
-              style={{
-                background: 'linear-gradient(135deg, rgba(16,185,129,0.14), rgba(6,182,212,0.06))',
-                border: '1px solid rgba(16,185,129,0.40)',
-                boxShadow: '0 0 14px -4px rgba(16,185,129,0.40)',
-              }}
+              className="ed-btn-ghost ed-shine mt-8 w-full max-w-sm"
             >
-              <Share2 size={14} />
+              <Share2 size={16} aria-hidden="true" />
               Compartilhar no Feed
             </button>
 
-            <Link
-              href="/dashboard/trilha"
-              className="inline-block w-full max-w-sm py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-2xl shadow-[0_4px_0_rgb(16,185,129)] active:shadow-none active:translate-y-1 transition-all"
-            >
-              CONTINUAR
+            <Link href="/dashboard/trilha" className="ed-btn-primary mt-3 w-full max-w-sm">
+              Continuar
             </Link>
           </div>
         )}

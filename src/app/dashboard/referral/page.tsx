@@ -54,21 +54,21 @@ export default function ReferralPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-        <Loader2 className="animate-spin text-emerald-400" size={36} />
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center">
+        <Loader2 className="animate-spin text-lime-300" size={36} />
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#020617] px-4 py-8 text-white">
-      <section className="mx-auto max-w-3xl rounded-3xl border border-emerald-500/20 bg-slate-900 p-6 sm:p-8">
+    <main className="min-h-screen bg-[#070b08] px-4 py-8 text-white">
+      <section className="mx-auto max-w-3xl rounded-3xl border border-lime-400/20 bg-[#0e1510] p-6 sm:p-8">
         <Link href="/dashboard" className="mb-8 inline-flex items-center gap-2 text-slate-400 hover:text-white">
           <ChevronLeft size={18} /> Voltar ao painel
         </Link>
         <div className="mt-6 flex items-center gap-3">
-          <Gift className="text-emerald-400" size={28} />
-          <h1 className="text-2xl font-black">Convide amigos para o EdRush</h1>
+          <Gift className="text-lime-300" size={28} />
+          <h1 className="text-2xl font-bold">Convide amigos para o EdRush</h1>
         </div>
         <p className="mt-3 max-w-2xl text-slate-300">
           Compartilhe o convite e ajude outros concurseiros a estudar. A plataforma e todos os
@@ -79,10 +79,10 @@ export default function ReferralPage() {
           <>
             <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
               <Link2 className="shrink-0 text-slate-400" size={18} />
-              <code className="min-w-0 flex-1 break-all text-sm text-emerald-300">{data.referralUrl}</code>
+              <code className="min-w-0 flex-1 break-all text-sm text-lime-200">{data.referralUrl}</code>
               <button
                 onClick={copyLink}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-4 py-2 font-bold text-[#070b08] hover:bg-lime-300"
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
                 {copied ? 'Copiado' : 'Copiar link'}

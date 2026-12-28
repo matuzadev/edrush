@@ -35,7 +35,7 @@ export function ReportsListClient({ initialReports, status }: Props) {
           border: '1px solid rgba(255,255,255,0.06)',
         }}
       >
-        <p className="text-base font-black text-white">
+        <p className="text-base font-bold text-white">
           Nenhuma denúncia {status === 'pending' ? 'pendente' : status === 'resolved' ? 'resolvida' : 'dispensada'} no momento.
         </p>
       </div>

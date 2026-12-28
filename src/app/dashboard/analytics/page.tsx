@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGuard } from '@/components/AuthGuard';
+import { UnifiedNavbar } from '@/components/UnifiedNavbar';
+import {
+  Flame,
+  Medal,
+  NotebookPen,
+  Target,
+} from 'lucide-react';
 
 interface DisciplinaStats {
   disciplina: string;
@@ -69,15 +76,15 @@ function AnalyticsContent() {
 
   if (isLoading || loading || !user) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-lime-400 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!stats) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center text-slate-400">
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center text-slate-400">
         Erro ao carregar dados.
       </div>
     );
@@ -86,74 +93,72 @@ function AnalyticsContent() {
   const maxWeekly = Math.max(...stats.weeklyProgress.map(d => d.answered), 1);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200">
-      {/* Header */}
-      <div className="border-b border-white/5 bg-[#020617]/80 sticky top-0 z-10 backdrop-blur">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-4">
-          <Link href="/dashboard" className="text-slate-500 hover:text-slate-300 transition text-sm">
-            ← Dashboard
-          </Link>
-          <span className="text-slate-700">/</span>
-          <span className="text-white font-semibold text-sm">Análises</span>
-        </div>
-      </div>
+    <div className="ed-page">
+      <UnifiedNavbar title="Análises" showBack backHref="/dashboard" />
 
-      <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:py-10">
+        <div>
+          <p className="ed-kicker">Desempenho</p>
+          <h1 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
+            Suas <span className="ed-text-gradient">análises</span>
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-[#9db09a]">
+            Veja onde você está forte, onde precisa revisar e como sua sequência evolui.
+          </p>
+        </div>
 
         {/* KPIs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <KpiCard
             label="Questões respondidas"
             value={stats.totalQuestionsAnswered.toLocaleString('pt-BR')}
             sub={`${stats.totalQuestionsCorrect} acertos`}
-            color="emerald"
-            icon="📝"
+            color="lime"
+            icon={NotebookPen}
           />
           <KpiCard
             label="Taxa de acerto"
             value={`${stats.accuracy}%`}
             sub={stats.accuracy >= 80 ? 'Excelente!' : stats.accuracy >= 60 ? 'Bom trabalho' : 'Continue praticando'}
-            color={stats.accuracy >= 80 ? 'emerald' : stats.accuracy >= 60 ? 'yellow' : 'red'}
-            icon="🎯"
+            color={stats.accuracy >= 80 ? 'lime' : stats.accuracy >= 60 ? 'amber' : 'red'}
+            icon={Target}
           />
           <KpiCard
             label="Sequência atual"
             value={`${stats.streak}d`}
-            sub={stats.streak >= 7 ? 'Incrível! 🔥' : stats.streak >= 3 ? 'Boa sequência!' : 'Continue hoje'}
-            color="orange"
-            icon="🔥"
+            sub={stats.streak >= 7 ? 'Incrível!' : stats.streak >= 3 ? 'Boa sequência!' : 'Continue hoje'}
+            color="coral"
+            icon={Flame}
           />
           <KpiCard
             label="Conquistas"
             value={`${stats.medals}`}
             sub={`de ${stats.achievements.length} total`}
-            color="purple"
-            icon="🏅"
+            color="gold"
+            icon={Medal}
           />
         </div>
 
         {/* Progresso semanal */}
-        <section className="bg-slate-900 border border-white/8 rounded-2xl p-5">
-          <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-widest text-slate-400">
-            Últimos 7 dias
-          </h2>
+        <section className="ed-card p-5">
+          <h2 className="ed-kicker mb-4">Últimos 7 dias</h2>
           <div className="space-y-3">
             {stats.weeklyProgress.map(d => (
               <div key={d.date} className="flex items-center gap-3">
-                <span className="w-8 text-xs font-semibold text-slate-500 text-right shrink-0">{d.day}</span>
-                <div className="flex-1 h-7 bg-slate-800 rounded-lg overflow-hidden relative">
+                <span className="w-8 shrink-0 text-right text-xs font-semibold text-[#9db09a]">{d.day}</span>
+                <div className="relative h-7 flex-1 overflow-hidden rounded-lg bg-[#131d15]">
                   <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-lg transition-all duration-700"
+                    className="absolute inset-y-0 left-0 rounded-lg bg-[linear-gradient(90deg,#b8e62e,#d4f26a)] transition-all duration-700"
                     style={{ width: `${d.answered > 0 ? Math.max(4, (d.answered / maxWeekly) * 100) : 0}%` }}
                   />
                   {d.answered > 0 && (
-                    <span className="absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-900 z-10">
+                    <span className="absolute inset-y-0 left-3 z-10 flex items-center text-xs font-bold text-[#10160a]">
                       {d.answered} questões
                     </span>
                   )}
                 </div>
-                <span className={`w-14 text-xs font-bold text-right shrink-0 ${d.answered > 0 ? 'text-emerald-400' : 'text-slate-700'}`}>
-                  {d.answered > 0 ? `${d.answered > 0 ? Math.round((d.correct / d.answered) * 100) : 0}%` : '—'}
+                <span className={`w-14 shrink-0 text-right text-xs font-bold ${d.answered > 0 ? 'text-[#d4f26a]' : 'text-[#9db09a]'}`}>
+                  {d.answered > 0 ? `${Math.round((d.correct / d.answered) * 100)}%` : '—'}
                 </span>
               </div>
             ))}
@@ -162,34 +167,31 @@ function AnalyticsContent() {
 
         {/* Por disciplina */}
         {stats.byDisciplina.length > 0 && (
-          <section className="bg-slate-900 border border-white/8 rounded-2xl p-5">
-            <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-widest text-slate-400">
-              Desempenho por disciplina
-            </h2>
+          <section className="ed-card p-5">
+            <h2 className="ed-kicker mb-4">Desempenho por disciplina</h2>
             <div className="space-y-4">
               {stats.byDisciplina.map(d => (
                 <div key={d.disciplina}>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-sm text-slate-300 font-medium capitalize truncate max-w-[60%]">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="max-w-[60%] truncate text-sm font-medium capitalize text-[#f2f5ef]">
                       {d.disciplina.replace(/-/g, ' ')}
                     </span>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs text-slate-500">{d.correct}/{d.answered}</span>
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                        d.accuracy >= 80 ? 'bg-emerald-500/15 text-emerald-400' :
-                        d.accuracy >= 60 ? 'bg-yellow-500/15 text-yellow-400' :
-                        'bg-red-500/15 text-red-400'
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="text-xs text-[#9db09a]">{d.correct}/{d.answered}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                        d.accuracy >= 80 ? 'bg-[#b8e62e]/15 text-[#d4f26a]' :
+                        d.accuracy >= 60 ? 'bg-[#e8c468]/15 text-[#e8c468]' :
+                        'bg-[#ff6b4a]/15 text-[#ffb59f]'
                       }`}>
                         {d.accuracy}%
                       </span>
                     </div>
                   </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="ed-progress-track !h-2">
                     <div
-                      className={`h-full rounded-full transition-all duration-700 ${
-                        d.accuracy >= 80 ? 'bg-emerald-500' :
-                        d.accuracy >= 60 ? 'bg-yellow-500' :
-                        'bg-red-500'
+                      className={`ed-progress-fill ${
+                        d.accuracy >= 80 ? '' :
+                        d.accuracy >= 60 ? '!bg-[#e8c468]' : '!bg-[#ff6b4a]'
                       }`}
                       style={{ width: `${d.accuracy}%` }}
                     />
@@ -201,73 +203,69 @@ function AnalyticsContent() {
         )}
 
         {/* Conquistas */}
-        <section className="bg-slate-900 border border-white/8 rounded-2xl p-5">
-          <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-widest text-slate-400">
-            Conquistas
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <section className="ed-card p-5">
+          <h2 className="ed-kicker mb-4">Conquistas</h2>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {stats.achievements.map(a => (
               <div
                 key={a.id}
                 className={`flex items-center gap-3 rounded-xl border p-3 transition-all ${
                   a.unlocked
-                    ? 'bg-emerald-500/8 border-emerald-500/30'
-                    : 'bg-slate-800/40 border-slate-700/50 opacity-50'
+                    ? 'border-[rgba(184,230,46,0.3)] bg-[rgba(184,230,46,0.08)]'
+                    : 'border-[rgba(184,230,46,0.1)] bg-[#131d15]/40 opacity-50'
                 }`}
               >
-                <span className={`text-xl shrink-0 ${a.unlocked ? '' : 'grayscale'}`}>
+                <span className={`shrink-0 text-xl ${a.unlocked ? '' : 'grayscale'}`} aria-hidden="true">
                   {getAchievementIcon(a.id)}
                 </span>
                 <div className="min-w-0">
-                  <p className={`text-sm font-bold truncate ${a.unlocked ? 'text-white' : 'text-slate-500'}`}>
+                  <p className={`truncate text-sm font-bold ${a.unlocked ? 'text-white' : 'text-[#9db09a]'}`}>
                     {a.label}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">{a.description}</p>
+                  <p className="truncate text-xs text-[#9db09a]">{a.description}</p>
                 </div>
-                {a.unlocked && <span className="ml-auto text-emerald-400 text-sm shrink-0">✓</span>}
+                {a.unlocked && <span className="ml-auto shrink-0 text-[#d4f26a]" aria-label="Desbloqueada">✓</span>}
               </div>
             ))}
           </div>
         </section>
 
         {/* Calendário de atividade — últimos 30 dias */}
-        <section className="bg-slate-900 border border-white/8 rounded-2xl p-5">
-          <h2 className="font-bold text-white mb-4 text-sm uppercase tracking-widest text-slate-400">
-            Calendário de atividade (30 dias)
-          </h2>
+        <section className="ed-card p-5">
+          <h2 className="ed-kicker mb-4">Calendário de atividade (30 dias)</h2>
           <div className="flex flex-wrap gap-1.5">
             {stats.activityLog.map(d => (
               <div
                 key={d.date}
                 title={`${d.date}: ${d.questionsAnswered} questões`}
-                className={`w-6 h-6 rounded-md transition-all cursor-default ${
-                  d.questionsAnswered >= 20 ? 'bg-emerald-400' :
-                  d.questionsAnswered >= 10 ? 'bg-emerald-500/70' :
-                  d.questionsAnswered >= 1  ? 'bg-emerald-700/70' :
-                  'bg-slate-800'
+                className={`h-6 w-6 cursor-default rounded-md transition-all ${
+                  d.questionsAnswered >= 20 ? 'bg-[#d4f26a]' :
+                  d.questionsAnswered >= 10 ? 'bg-[#b8e62e]/70' :
+                  d.questionsAnswered >= 1  ? 'bg-[#4ade80]/60' :
+                  'bg-[#131d15]'
                 }`}
               />
             ))}
           </div>
-          <div className="flex items-center gap-2 mt-3 text-xs text-slate-600">
+          <div className="mt-3 flex items-center gap-2 text-xs text-[#9db09a]">
             <span>Menos</span>
-            <div className="w-4 h-4 rounded bg-slate-800" />
-            <div className="w-4 h-4 rounded bg-emerald-700/70" />
-            <div className="w-4 h-4 rounded bg-emerald-500/70" />
-            <div className="w-4 h-4 rounded bg-emerald-400" />
+            <div className="h-4 w-4 rounded bg-[#131d15]" />
+            <div className="h-4 w-4 rounded bg-[#4ade80]/60" />
+            <div className="h-4 w-4 rounded bg-[#b8e62e]/70" />
+            <div className="h-4 w-4 rounded bg-[#d4f26a]" />
             <span>Mais</span>
           </div>
         </section>
 
         {/* Sem dados ainda */}
         {stats.totalQuestionsAnswered === 0 && (
-          <div className="text-center py-12 text-slate-500">
-            <p className="text-4xl mb-3">📚</p>
-            <p className="font-semibold text-slate-400">Nenhuma questão respondida ainda.</p>
-            <p className="text-sm mt-1">Comece a estudar para ver suas análises aqui!</p>
+          <div className="ed-card py-12 text-center">
+            <p className="mb-3 text-4xl" aria-hidden="true">📚</p>
+            <p className="font-semibold text-[#f2f5ef]">Nenhuma questão respondida ainda.</p>
+            <p className="mt-1 text-sm text-[#9db09a]">Comece a estudar para ver suas análises aqui!</p>
             <Link
               href="/dashboard"
-              className="inline-block mt-4 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition text-sm"
+              className="ed-btn-primary mt-4 !px-6 !py-2.5 !text-sm"
             >
               Começar a estudar
             </Link>
@@ -278,29 +276,29 @@ function AnalyticsContent() {
   );
 }
 
-function KpiCard({ label, value, sub, color, icon }: {
+function KpiCard({ label, value, sub, color, icon: Icon }: {
   label: string;
   value: string;
   sub: string;
   color: string;
-  icon: string;
+  icon: React.ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>;
 }) {
   const clr = {
-    emerald: 'text-emerald-400 bg-emerald-500/8 border-emerald-500/25',
-    yellow:  'text-yellow-400  bg-yellow-500/8  border-yellow-500/25',
-    red:     'text-red-400     bg-red-500/8     border-red-500/25',
-    orange:  'text-orange-400  bg-orange-500/8  border-orange-500/25',
-    purple:  'text-purple-400  bg-purple-500/8  border-purple-500/25',
-  }[color] ?? 'text-slate-400 bg-slate-800 border-slate-700';
+    lime: 'text-[#d4f26a] bg-[rgba(184,230,46,0.08)] border-[rgba(184,230,46,0.25)]',
+    amber: 'text-[#e8c468] bg-[rgba(232,196,104,0.08)] border-[rgba(232,196,104,0.25)]',
+    red: 'text-[#ffb59f] bg-[rgba(255,107,74,0.08)] border-[rgba(255,107,74,0.25)]',
+    coral: 'text-[#ffb59f] bg-[rgba(255,107,74,0.08)] border-[rgba(255,107,74,0.25)]',
+    gold: 'text-[#e8c468] bg-[rgba(232,196,104,0.08)] border-[rgba(232,196,104,0.25)]',
+  }[color] ?? 'text-[#9db09a] bg-[#131d15] border-[rgba(184,230,46,0.14)]';
 
   return (
-    <div className={`rounded-2xl border p-4 ${clr}`}>
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-lg">{icon}</span>
+    <div className={`ed-stat-card !p-4 ${clr}`}>
+      <div className="mb-2 flex items-center justify-between">
+        <Icon size={20} aria-hidden />
       </div>
-      <p className="text-2xl font-black">{value}</p>
-      <p className="text-xs opacity-60 mt-0.5 leading-snug">{sub}</p>
-      <p className="text-xs opacity-40 mt-1 uppercase tracking-wide font-semibold leading-tight">{label}</p>
+      <p className="font-display text-2xl font-bold text-white">{value}</p>
+      <p className="mt-0.5 text-xs leading-snug text-[#9db09a]">{sub}</p>
+      <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-[#9db09a]">{label}</p>
     </div>
   );
 }

@@ -49,15 +49,15 @@ export default async function AdminStudyMaterialsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200">
-      <nav className="bg-[#0f172a]/80 backdrop-blur-lg border-b border-white/5 sticky top-0 z-40 px-4 sm:px-6 h-16 flex justify-between items-center">
+    <div className="min-h-screen bg-[#070b08] text-slate-200">
+      <nav className="bg-[#0e1510]/80 backdrop-blur-lg border-b border-white/5 sticky top-0 z-40 px-4 sm:px-6 h-16 flex justify-between items-center">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/dashboard" className="text-slate-400 hover:text-white transition shrink-0">
             <ChevronLeft className="w-5 h-5" />
           </Link>
           <Link
             href="/dashboard"
-            className="hidden sm:block text-lg font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent"
+            className="hidden sm:block text-lg font-bold bg-gradient-to-r from-lime-300 to-lime-300 bg-clip-text text-transparent"
           >
             EDRUSH
           </Link>
@@ -72,13 +72,13 @@ export default async function AdminStudyMaterialsPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <header className="mb-6 flex items-start justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3 flex-wrap">
-              <BookOpen size={24} className="text-emerald-400" />
+            <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3 flex-wrap">
+              <BookOpen size={24} className="text-lime-300" />
               Materiais de estudo
             </h1>
             <p className="text-sm text-slate-400 mt-2 max-w-2xl">
               Geração via IA + revisão humana. Materiais só ficam visíveis para usuários
-              depois que você clica em <span className="text-emerald-400 font-bold">Publicar</span>.
+              depois que você clica em <span className="text-lime-300 font-bold">Publicar</span>.
             </p>
           </div>
         </header>
@@ -88,20 +88,20 @@ export default async function AdminStudyMaterialsPage() {
           className="mb-6 px-4 py-3 rounded-2xl flex items-start gap-3"
           style={{
             background: ollamaHealth.ok
-              ? 'linear-gradient(135deg, rgba(16,185,129,0.10), rgba(16,185,129,0.04))'
+              ? 'linear-gradient(135deg, rgba(184,230,46,0.10), rgba(184,230,46,0.04))'
               : 'linear-gradient(135deg, rgba(245,158,11,0.10), rgba(245,158,11,0.04))',
             border: ollamaHealth.ok
-              ? '1px solid rgba(16,185,129,0.30)'
+              ? '1px solid rgba(184,230,46,0.30)'
               : '1px solid rgba(245,158,11,0.30)',
           }}
         >
           {ollamaHealth.ok ? (
-            <CheckCircle size={18} className="text-emerald-400 mt-0.5 shrink-0" />
+            <CheckCircle size={18} className="text-lime-300 mt-0.5 shrink-0" />
           ) : (
             <AlertTriangle size={18} className="text-amber-400 mt-0.5 shrink-0" />
           )}
           <div className="flex-1 min-w-0">
-            <p className={`text-sm font-bold ${ollamaHealth.ok ? 'text-emerald-300' : 'text-amber-300'}`}>
+            <p className={`text-sm font-bold ${ollamaHealth.ok ? 'text-lime-200' : 'text-amber-300'}`}>
               {ollamaHealth.ok
                 ? `Ollama conectado · modelo ${ollamaHealth.model}`
                 : 'Ollama não disponível'}
@@ -124,10 +124,10 @@ export default async function AdminStudyMaterialsPage() {
 
         {/* Stats bar */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-          <Stat label="Total" value={counts.total} color="#94a3b8" />
-          <Stat label="Publicados" value={counts.published} color="#10b981" />
-          <Stat label="Rascunho" value={counts.draft} color="#f59e0b" />
-          <Stat label="Gerando" value={counts.generating} color="#3b82f6" />
+          <Stat label="Total" value={counts.total} color="#9db09a" />
+          <Stat label="Publicados" value={counts.published} color="#b8e62e" />
+          <Stat label="Rascunho" value={counts.draft} color="#e8c468" />
+          <Stat label="Gerando" value={counts.generating} color="#4ade80" />
           <Stat label="Falharam" value={counts.failed} color="#ef4444" />
         </div>
 
@@ -149,10 +149,10 @@ function Stat({ label, value, color }: { label: string; value: number; color: st
         border: '1px solid rgba(255,255,255,0.06)',
       }}
     >
-      <p className="text-[10px] uppercase tracking-widest font-black" style={{ color }}>
+      <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color }}>
         {label}
       </p>
-      <p className="text-2xl font-black text-white mt-1 tabular-nums">{value}</p>
+      <p className="text-2xl font-bold text-white mt-1 tabular-nums">{value}</p>
     </div>
   );
 }

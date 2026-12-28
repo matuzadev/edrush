@@ -43,11 +43,11 @@ export function GroupMembershipButton({
   if (isOwner) {
     return (
       <span
-        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-black"
+        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold"
         style={{
           background: 'rgba(245,158,11,0.12)',
           border: '1px solid rgba(245,158,11,0.4)',
-          color: '#fbbf24',
+          color: '#e8c468',
         }}
       >
         <Crown className="w-4 h-4" />
@@ -122,7 +122,7 @@ export function GroupMembershipButton({
       <button
         onClick={toggle}
         disabled={loading}
-        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         style={
           isMember
             ? {
@@ -133,7 +133,7 @@ export function GroupMembershipButton({
             : {
                 ...baseStyle,
                 background: `linear-gradient(135deg, ${accentBase}, ${accentBase}cc)`,
-                color: '#020617',
+                color: '#070b08',
               }
         }
       >
@@ -158,7 +158,7 @@ export function GroupMembershipButton({
       </button>
 
       {isMember && role === 'member' && !loading && (
-        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 justify-end">
+        <span className="inline-flex items-center gap-1 text-[11px] text-lime-300 justify-end">
           <Check className="w-3 h-3" />
           Você é membro
         </span>

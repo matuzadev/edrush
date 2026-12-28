@@ -64,8 +64,8 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-        checked ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-slate-700'
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${
+        checked ? 'bg-lime-400 shadow-[0_0_10px_rgba(184,230,46,0.4)]' : 'bg-slate-700'
       }`}
     >
       <span
@@ -89,9 +89,9 @@ function SettingRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 p-4 rounded-xl glass-card hover:border-emerald-500/30 transition-all duration-300">
+    <div className="flex items-center justify-between gap-4 p-4 rounded-xl glass-card hover:border-lime-400/30 transition-all duration-300">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 shrink-0 text-emerald-400">{icon}</div>
+        <div className="mt-0.5 shrink-0 text-lime-300">{icon}</div>
         <div>
           <p className="text-sm font-semibold text-white">{title}</p>
           <p className="text-xs text-slate-400 mt-0.5">{description}</p>
@@ -234,27 +234,27 @@ export default function SettingsPage() {
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin shadow-[0_0_20px_rgba(16,185,129,0.4)]" />
+      <div className="min-h-screen bg-[#070b08] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-lime-400/30 border-t-lime-400 rounded-full animate-spin shadow-[0_0_20px_rgba(184,230,46,0.4)]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 relative overflow-hidden">
+    <div className="min-h-screen bg-[#070b08] text-slate-200 relative overflow-hidden">
       {/* Background Decorativo */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-lime-400/5 rounded-full blur-3xl animate-float" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-lime-400/5 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* Navbar */}
       <nav className="glass-card border-b border-white/5 sticky top-0 z-50 px-4 sm:px-6 h-16 flex justify-between items-center backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-slate-400 hover:text-emerald-400 transition hover-lift">
+          <Link href="/dashboard" className="text-slate-400 hover:text-lime-300 transition hover-lift">
             <ChevronLeft className="w-5 h-5" />
           </Link>
-          <Link href="/dashboard" className="text-lg font-black text-gradient">
+          <Link href="/dashboard" className="text-lg font-bold text-gradient">
             EDRUSH
           </Link>
         </div>
@@ -268,18 +268,18 @@ export default function SettingsPage() {
         {/* Header */}
         <div className="mb-8 animate-fade-in-up">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl glass-card flex items-center justify-center border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-              <Settings className="w-5 h-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-xl glass-card flex items-center justify-center border border-lime-400/20 shadow-[0_0_15px_rgba(184,230,46,0.2)]">
+              <Settings className="w-5 h-5 text-lime-300" />
             </div>
-            <h1 className="text-2xl font-black text-gradient">Configurações</h1>
+            <h1 className="text-2xl font-bold text-gradient">Configurações</h1>
           </div>
           <p className="text-slate-400 text-sm ml-13 font-mono">// GERENCIE SUA CONTA E PREFERÊNCIAS</p>
         </div>
 
         {/* Feedback messages */}
         {saveSuccess && (
-          <div className="mb-6 p-3 glass-card border border-emerald-500/30 bg-emerald-500/10 animate-slide-in-left">
-            <p className="text-emerald-400 text-sm font-semibold flex items-center gap-2">
+          <div className="mb-6 p-3 glass-card border border-lime-400/30 bg-lime-400/10 animate-slide-in-left">
+            <p className="text-lime-300 text-sm font-semibold flex items-center gap-2">
               <Save className="w-4 h-4" /> Configurações salvas com sucesso!
             </p>
           </div>
@@ -292,7 +292,7 @@ export default function SettingsPage() {
 
         <div className="space-y-6">
           {/* Perfil */}
-          <SectionCard title="Perfil" accent="bg-gradient-to-r from-emerald-500 to-cyan-500">
+          <SectionCard title="Perfil" accent="bg-gradient-to-r from-lime-400 to-lime-400">
             <SettingRow
               icon={<Mail className="w-4 h-4" />}
               title="Email"
@@ -302,7 +302,7 @@ export default function SettingsPage() {
             </SettingRow>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300 flex items-center gap-2">
-                <User className="w-4 h-4 text-emerald-400" />
+                <User className="w-4 h-4 text-lime-300" />
                 Nome de Exibição
               </label>
               <input
@@ -315,7 +315,7 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300 flex items-center gap-2">
-                <Target className="w-4 h-4 text-cyan-400" />
+                <Target className="w-4 h-4 text-lime-300" />
                 Meta Diária (questões)
               </label>
               <input
@@ -338,7 +338,7 @@ export default function SettingsPage() {
           <SectionCard title="Aparência" accent="bg-gradient-to-r from-violet-500 to-fuchsia-500">
             <div>
               <p className="text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
-                {theme === 'dark' ? <Moon className="w-4 h-4 text-violet-400" /> : <Sun className="w-4 h-4 text-yellow-400" />}
+                {theme === 'dark' ? <Moon className="w-4 h-4 text-violet-400" /> : <Sun className="w-4 h-4 text-amber-300" />}
                 Tema
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -347,7 +347,7 @@ export default function SettingsPage() {
                   className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all hover-lift ${
                     settings.preferences.theme === 'dark'
                       ? 'glass-card border-violet-500/50 text-white shadow-[0_0_15px_rgba(139,92,246,0.2)]'
-                      : 'bg-slate-900/30 border-white/10 text-slate-400 hover:border-white/20'
+                      : 'bg-[#0e1510]/30 border-white/10 text-slate-400 hover:border-white/20'
                   }`}
                 >
                   <Moon className="w-4 h-4" />
@@ -357,8 +357,8 @@ export default function SettingsPage() {
                   onClick={() => handleThemeChange('light')}
                   className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all hover-lift ${
                     settings.preferences.theme === 'light'
-                      ? 'glass-card border-yellow-500/50 text-slate-900 shadow-[0_0_15px_rgba(234,179,8,0.2)]'
-                      : 'bg-slate-900/30 border-white/10 text-slate-400 hover:border-white/20'
+                      ? 'glass-card border-amber-400/50 text-[#0e1510] shadow-[0_0_15px_rgba(234,179,8,0.2)]'
+                      : 'bg-[#0e1510]/30 border-white/10 text-slate-400 hover:border-white/20'
                   }`}
                 >
                   <Sun className="w-4 h-4" />
@@ -368,7 +368,7 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-2 mt-4">
               <label className="block text-sm font-medium text-slate-300 flex items-center gap-2">
-                <Globe className="w-4 h-4 text-blue-400" />
+                <Globe className="w-4 h-4 text-lime-300" />
                 Idioma
               </label>
               <select
@@ -388,7 +388,7 @@ export default function SettingsPage() {
           </SectionCard>
 
           {/* Quiz e Estudo */}
-          <SectionCard title="Quiz e Estudo" accent="bg-gradient-to-r from-blue-500 to-cyan-500">
+          <SectionCard title="Quiz e Estudo" accent="bg-gradient-to-r from-lime-400 to-lime-400">
             <SettingRow
               icon={<Volume2 className="w-4 h-4" />}
               title="Sons do Quiz"
@@ -442,7 +442,7 @@ export default function SettingsPage() {
           </SectionCard>
 
           {/* Notificações */}
-          <SectionCard title="Notificações" accent="bg-gradient-to-r from-yellow-500 to-orange-500">
+          <SectionCard title="Notificações" accent="bg-gradient-to-r from-amber-400 to-orange-500">
             <SettingRow
               icon={<Mail className="w-4 h-4" />}
               title="Notificações por Email"
@@ -482,7 +482,7 @@ export default function SettingsPage() {
           </SectionCard>
 
           {/* Dados */}
-          <SectionCard title="Dados" accent="bg-gradient-to-r from-teal-500 to-emerald-500">
+          <SectionCard title="Dados" accent="bg-gradient-to-r from-teal-500 to-lime-400">
             <button
               onClick={handleExportData}
               className="w-full flex items-center justify-center gap-2 px-4 py-3 glass-card hover:bg-teal-500/10 border border-teal-500/30 text-teal-400 rounded-xl transition text-sm font-semibold hover-lift"
@@ -515,7 +515,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSaveSettings}
             disabled={isSaving}
-            className="btn-gradient px-6 py-2.5 rounded-xl text-sm font-black text-slate-950 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover-lift shadow-[0_0_20px_rgba(16,185,129,0.4)]"
+            className="btn-gradient px-6 py-2.5 rounded-xl text-sm font-bold text-[#070b08] flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover-lift shadow-[0_0_20px_rgba(184,230,46,0.4)]"
           >
             {isSaving ? (
               <>

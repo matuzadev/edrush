@@ -6,6 +6,26 @@ import subjects from "@/data/subjects.json";
 import studyTips from "@/data/study-tips.json";
 import { LevelUpModal } from "@/components/LevelUpModal";
 import { ShareResultModal } from "@/components/ShareResultModal";
+import {
+  BookOpen,
+  CheckCircle2,
+  Dices,
+  FileText,
+  Flame,
+  Globe,
+  Layers,
+  Scale,
+  Signal,
+  SignalHigh,
+  SignalLow,
+  Target,
+  Video,
+  Zap,
+  Dumbbell,
+  Lightbulb,
+  Star,
+  Trophy,
+} from "lucide-react";
 
 const SLUG_MAP: Record<string, string> = {
   portugues: "lingua-portuguesa",
@@ -45,19 +65,19 @@ interface StudyTip {
 type Difficulty = "todos" | "fácil" | "médio" | "difícil";
 type Phase = "loading" | "lobby" | "fetching" | "playing" | "feedback" | "finished";
 
-const DIFF_OPTIONS: { value: Difficulty; label: string; color: string; bg: string; border: string; icon: string }[] = [
-  { value: "todos",   label: "Todos",   color: "text-slate-300", bg: "bg-slate-800",       border: "border-slate-600",      icon: "🎲" },
-  { value: "fácil",  label: "Fácil",   color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/40", icon: "🟢" },
-  { value: "médio",  label: "Médio",   color: "text-yellow-400",  bg: "bg-yellow-500/10",  border: "border-yellow-500/40",  icon: "🟡" },
-  { value: "difícil",label: "Difícil", color: "text-red-400",     bg: "bg-red-500/10",     border: "border-red-500/40",     icon: "🔴" },
+const DIFF_OPTIONS: { value: Difficulty; label: string; color: string; bg: string; border: string; icon: typeof Dices }[] = [
+  { value: "todos",   label: "Todos",   color: "text-slate-300", bg: "bg-[#131d15]",       border: "border-slate-600",      icon: Dices },
+  { value: "fácil",  label: "Fácil",   color: "text-lime-300", bg: "bg-lime-400/10", border: "border-lime-400/40", icon: SignalLow },
+  { value: "médio",  label: "Médio",   color: "text-amber-300",  bg: "bg-amber-400/10",  border: "border-amber-400/40",  icon: Signal },
+  { value: "difícil",label: "Difícil", color: "text-red-400",     bg: "bg-red-500/10",     border: "border-red-500/40",     icon: SignalHigh },
 ];
 
-const REF_ICONS: Record<string, string> = {
-  livro: "📚",
-  lei: "⚖️",
-  apostila: "📄",
-  video: "🎬",
-  site: "🌐",
+const REF_ICONS: Record<string, typeof BookOpen> = {
+  livro: BookOpen,
+  lei: Scale,
+  apostila: FileText,
+  video: Video,
+  site: Globe,
 };
 
 function playSound(type: "correct" | "wrong") {
@@ -101,10 +121,10 @@ function extractLetter(option: string): string {
 }
 
 const DIFFICULTY_CONFIG = {
-  fácil:   { label: "Fácil",   cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  facil:   { label: "Fácil",   cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  médio:   { label: "Médio",   cls: "bg-yellow-500/15  text-yellow-400  border-yellow-500/30" },
-  medio:   { label: "Médio",   cls: "bg-yellow-500/15  text-yellow-400  border-yellow-500/30" },
+  fácil:   { label: "Fácil",   cls: "bg-lime-400/15 text-lime-300 border-lime-400/30" },
+  facil:   { label: "Fácil",   cls: "bg-lime-400/15 text-lime-300 border-lime-400/30" },
+  médio:   { label: "Médio",   cls: "bg-amber-400/15  text-amber-300  border-amber-400/30" },
+  medio:   { label: "Médio",   cls: "bg-amber-400/15  text-amber-300  border-amber-400/30" },
   difícil: { label: "Difícil", cls: "bg-red-500/15     text-red-400     border-red-500/30" },
   dificil: { label: "Difícil", cls: "bg-red-500/15     text-red-400     border-red-500/30" },
 } as Record<string, { label: string; cls: string }>;
@@ -333,10 +353,10 @@ export default function ChapterPage({
   // ── Loading ─────────────────────────────────────────────────────────────────
   if (phase === "loading") {
     return (
-      <div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center gap-5">
+      <div className="fixed inset-0 bg-[#070b08] flex flex-col items-center justify-center gap-5">
         <div className="relative">
-          <div className="w-16 h-16 border-4 border-slate-800 rounded-full" />
-          <div className="absolute inset-0 w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-16 h-16 border-4 border-[#131d15] rounded-full" />
+          <div className="absolute inset-0 w-16 h-16 border-4 border-lime-400 border-t-transparent rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -345,7 +365,7 @@ export default function ChapterPage({
   // ── Lobby (difficulty + study tips) ─────────────────────────────────────────
   if (phase === "lobby") {
     return (
-      <div className="fixed inset-0 bg-[#020617] flex flex-col overflow-y-auto">
+      <div className="fixed inset-0 bg-[#070b08] flex flex-col overflow-y-auto">
         <style>{`
           @keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
           .anim-up{animation:slideUp 0.25s ease-out forwards;}
@@ -355,7 +375,7 @@ export default function ChapterPage({
         <div className="shrink-0 flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/5">
           <button
             onClick={() => router.back()}
-            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition"
+            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-300 hover:bg-[#131d15] transition"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M3.22 3.22a.75.75 0 011.06 0L8 6.94l3.72-3.72a.75.75 0 111.06 1.06L9.06 8l3.72 3.72a.75.75 0 11-1.06 1.06L8 9.06l-3.72 3.72a.75.75 0 01-1.06-1.06L6.94 8 3.22 4.28a.75.75 0 010-1.06z"/>
@@ -367,7 +387,7 @@ export default function ChapterPage({
           </div>
           <a
             href="/dashboard/materiais"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-emerald-300 transition"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-lime-200 transition"
             style={{
               background: 'rgba(15,23,42,0.85)',
               border: '1px solid rgba(255,255,255,0.08)',
@@ -384,7 +404,7 @@ export default function ChapterPage({
           </a>
           <a
             href="/dashboard/materiais"
-            className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-400 hover:text-emerald-300 transition"
+            className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-400 hover:text-lime-200 transition"
             style={{
               background: 'rgba(15,23,42,0.85)',
               border: '1px solid rgba(255,255,255,0.08)',
@@ -405,7 +425,7 @@ export default function ChapterPage({
 
           {/* Difficulty selector */}
           <div>
-            <h2 className="text-white font-black text-lg mb-1">Escolha a dificuldade</h2>
+            <h2 className="text-white font-bold text-lg mb-1">Escolha a dificuldade</h2>
             <p className="text-slate-500 text-sm mb-4">Selecione o nível das questões que serão apresentadas.</p>
             <div className="grid grid-cols-2 gap-2.5">
               {DIFF_OPTIONS.map(opt => (
@@ -415,12 +435,12 @@ export default function ChapterPage({
                   className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 font-bold text-sm transition-all ${
                     selectedDiff === opt.value
                       ? `${opt.bg} ${opt.border} ${opt.color} scale-[1.02] shadow-lg`
-                      : "bg-slate-800/60 border-slate-700/60 text-slate-400 hover:border-slate-500"
+                      : "bg-[#131d15]/60 border-slate-700/60 text-slate-400 hover:border-slate-500"
                   }`}
                 >
-                  <span className="text-xl">{opt.icon}</span>
+                  <opt.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <div className="text-left">
-                    <p className="font-black">{opt.label}</p>
+                    <p className="font-bold">{opt.label}</p>
                     <p className="text-xs opacity-60 font-normal">
                       {opt.value === "todos" ? "todas as questões" :
                        opt.value === "fácil" ? "conceitos básicos" :
@@ -440,12 +460,12 @@ export default function ChapterPage({
             <div className="rounded-2xl border border-white/8 overflow-hidden">
               <button
                 onClick={() => setShowStudyPanel(s => !s)}
-                className="w-full flex items-center justify-between px-4 py-3.5 bg-slate-900 hover:bg-slate-800/80 transition"
+                className="w-full flex items-center justify-between px-4 py-3.5 bg-[#0e1510] hover:bg-[#131d15]/80 transition"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-lg">📖</span>
                   <span className="font-bold text-white text-sm">Material de estudos</span>
-                  <span className="text-xs bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">
+                  <span className="text-xs bg-lime-400/15 text-lime-300 border border-lime-400/30 px-2 py-0.5 rounded-full font-semibold">
                     {tip.references.length} refs
                   </span>
                 </div>
@@ -458,11 +478,11 @@ export default function ChapterPage({
               </button>
 
               {showStudyPanel && (
-                <div className="bg-slate-900/50 border-t border-white/5 px-4 py-4 space-y-5 anim-up">
+                <div className="bg-[#0e1510]/50 border-t border-white/5 px-4 py-4 space-y-5 anim-up">
 
                   {/* Quick review */}
-                  <div className="bg-blue-500/8 border border-blue-500/20 rounded-xl px-4 py-3">
-                    <p className="text-xs font-bold text-blue-400 uppercase tracking-widest mb-1.5">Resumo rápido</p>
+                  <div className="bg-lime-400/8 border border-lime-400/20 rounded-xl px-4 py-3">
+                    <p className="text-xs font-bold text-lime-300 uppercase tracking-widest mb-1.5">Resumo rápido</p>
                     <p className="text-slate-300 text-sm leading-relaxed">{tip.quickReview}</p>
                   </div>
 
@@ -473,7 +493,7 @@ export default function ChapterPage({
                       {tip.keyTopics.map((t, i) => (
                         <span
                           key={i}
-                          className="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-medium"
+                          className="text-xs px-3 py-1.5 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-300 font-medium"
                         >
                           {t}
                         </span>
@@ -482,8 +502,8 @@ export default function ChapterPage({
                   </div>
 
                   {/* Strategy */}
-                  <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-xl px-4 py-3">
-                    <p className="text-xs font-bold text-yellow-400 uppercase tracking-widest mb-1.5">💡 Estratégia de estudo</p>
+                  <div className="bg-amber-400/8 border border-amber-400/20 rounded-xl px-4 py-3">
+                    <p className="text-xs font-bold text-amber-300 uppercase tracking-widest mb-1.5">Estratégia de estudo</p>
                     <p className="text-slate-300 text-sm leading-relaxed">{tip.strategy}</p>
                   </div>
 
@@ -494,9 +514,9 @@ export default function ChapterPage({
                       {tip.references.map((ref, i) => (
                         <div
                           key={i}
-                          className="flex items-start gap-3 bg-slate-800/60 border border-slate-700/50 rounded-xl px-3 py-2.5"
+                          className="flex items-start gap-3 bg-[#131d15]/60 border border-slate-700/50 rounded-xl px-3 py-2.5"
                         >
-                          <span className="text-lg shrink-0 mt-0.5">{REF_ICONS[ref.type] ?? "📌"}</span>
+                          <>{(() => { const RefIcon = REF_ICONS[ref.type] ?? FileText; return <RefIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#9db09a]" aria-hidden="true" />; })()}</>
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-slate-200 leading-snug">{ref.title}</p>
                             <p className="text-xs text-slate-500 mt-0.5">{ref.author} · <span className="capitalize">{ref.type}</span></p>
@@ -513,7 +533,7 @@ export default function ChapterPage({
           {/* Start button */}
           <button
             onClick={handleStart}
-            className="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-black text-base transition active:scale-[0.98] shadow-lg shadow-emerald-500/25"
+            className="w-full py-4 rounded-2xl bg-lime-400 hover:bg-lime-300 active:bg-lime-500 text-[#070b08] font-bold text-base transition active:scale-[0.98] shadow-lg shadow-lime-400/25"
           >
             Começar sessão →
           </button>
@@ -527,10 +547,10 @@ export default function ChapterPage({
   // empty questions must reach the "no questions" screen below.
   if (phase === "fetching") {
     return (
-      <div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center gap-5">
+      <div className="fixed inset-0 bg-[#070b08] flex flex-col items-center justify-center gap-5">
         <div className="relative">
-          <div className="w-16 h-16 border-4 border-slate-800 rounded-full" />
-          <div className="absolute inset-0 w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-16 h-16 border-4 border-[#131d15] rounded-full" />
+          <div className="absolute inset-0 w-16 h-16 border-4 border-lime-400 border-t-transparent rounded-full animate-spin" />
         </div>
         <p className="text-slate-500 text-sm tracking-wide">Carregando questões…</p>
       </div>
@@ -540,8 +560,8 @@ export default function ChapterPage({
   // ── No questions ─────────────────────────────────────────────────────────────
   if ((phase === "playing" || phase === "feedback") && !questions.length) {
     return (
-      <div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center gap-6 px-6 text-center">
-        <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center text-4xl">📭</div>
+      <div className="fixed inset-0 bg-[#070b08] flex flex-col items-center justify-center gap-6 px-6 text-center">
+        <div className="w-20 h-20 rounded-full bg-[#131d15] flex items-center justify-center text-4xl">📭</div>
         <div>
           <h2 className="text-xl font-bold text-white mb-2">Nenhuma questão disponível</h2>
           <p className="text-slate-500 text-sm">
@@ -554,12 +574,12 @@ export default function ChapterPage({
           {selectedDiff !== "todos" && (
             <button
               onClick={() => { setSelectedDiff("todos"); setPhase("lobby"); }}
-              className="px-8 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-2xl font-bold text-slate-950 transition active:scale-95"
+              className="px-8 py-3 bg-lime-400 hover:bg-lime-300 rounded-2xl font-bold text-[#070b08] transition active:scale-95"
             >
               Tentar com todos os níveis
             </button>
           )}
-          <button onClick={() => setPhase("lobby")} className="px-8 py-3 bg-slate-800 hover:bg-slate-700 rounded-2xl font-bold text-slate-300 transition active:scale-95">
+          <button onClick={() => setPhase("lobby")} className="px-8 py-3 bg-[#131d15] hover:bg-slate-700 rounded-2xl font-bold text-slate-300 transition active:scale-95">
             Voltar
           </button>
         </div>
@@ -570,23 +590,23 @@ export default function ChapterPage({
   // ── Finished ─────────────────────────────────────────────────────────────────
   if (phase === "finished") {
     const stars = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : 1;
-    const medal = stars === 3 ? "🏆" : stars === 2 ? "🎯" : "💪";
+    const MedalIcon = stars === 3 ? Trophy : stars === 2 ? Target : Dumbbell;
     const headline = accuracy >= 80 ? "Excelente!" : accuracy >= 50 ? "Bom trabalho!" : "Continue praticando!";
 
     return (
-      <div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center px-5 overflow-y-auto">
+      <div className="fixed inset-0 bg-[#070b08] flex flex-col items-center justify-center px-5 overflow-y-auto">
         <div className="w-full max-w-sm flex flex-col items-center gap-7 py-10">
           <div className="relative">
-            <div className={`absolute inset-0 blur-3xl rounded-full opacity-40 ${stars === 3 ? "bg-yellow-400" : stars === 2 ? "bg-emerald-500" : "bg-blue-500"}`} />
-            <div className="relative text-7xl">{medal}</div>
+            <div className={`absolute inset-0 blur-3xl rounded-full opacity-40 ${stars === 3 ? "bg-amber-300" : stars === 2 ? "bg-lime-400" : "bg-lime-400"}`} />
+            <MedalIcon className="relative h-20 w-20 text-[#e8c468]" aria-hidden="true" />
           </div>
           <div className="text-center">
-            <h1 className="text-3xl font-black text-white">{headline}</h1>
+            <h1 className="text-3xl font-bold text-white">{headline}</h1>
             <p className="text-slate-400 mt-1 text-sm">{subjectTitle} — {chapterTitle}</p>
             {selectedDiff !== "todos" && (
               <span className={`inline-block mt-2 text-xs font-bold px-3 py-1 rounded-full border ${
-                selectedDiff === "fácil"   ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" :
-                selectedDiff === "médio"  ? "bg-yellow-500/15  text-yellow-400  border-yellow-500/30" :
+                selectedDiff === "fácil"   ? "bg-lime-400/15 text-lime-300 border-lime-400/30" :
+                selectedDiff === "médio"  ? "bg-amber-400/15  text-amber-300  border-amber-400/30" :
                                             "bg-red-500/15     text-red-400     border-red-500/30"
               }`}>
                 Nível {selectedDiff}
@@ -595,36 +615,36 @@ export default function ChapterPage({
           </div>
           <div className="flex items-center gap-2">
             {[1, 2, 3].map(s => (
-              <span key={s} className={`text-3xl transition-all ${s <= stars ? "opacity-100 scale-110" : "opacity-20 grayscale"}`}>⭐</span>
+              <Star key={s} className={`h-8 w-8 transition-all ${s <= stars ? "fill-[#e8c468] text-[#e8c468] scale-110" : "text-[#9db09a] opacity-30"}`} aria-hidden="true" />
             ))}
           </div>
           <div className="grid grid-cols-2 gap-3 w-full">
-            <ResultStat label="Acertos" value={`${score}/${questions.length}`} color="emerald" icon="✓" />
-            <ResultStat label="Precisão" value={`${accuracy}%`} color={accuracy >= 80 ? "emerald" : accuracy >= 50 ? "yellow" : "red"} icon="%" />
-            <ResultStat label="XP Ganho" value={`+${xp}`} color="blue" icon="⚡" />
-            <ResultStat label="Melhor combo" value={`×${maxCombo}`} color="purple" icon="🔥" />
+            <ResultStat label="Acertos" value={`${score}/${questions.length}`} color="emerald" icon={CheckCircle2} />
+            <ResultStat label="Precisão" value={`${accuracy}%`} color={accuracy >= 80 ? "emerald" : accuracy >= 50 ? "yellow" : "red"} icon={Target} />
+            <ResultStat label="XP Ganho" value={`+${xp}`} color="blue" icon={Zap} />
+            <ResultStat label="Melhor combo" value={`×${maxCombo}`} color="purple" icon={Flame} />
           </div>
           <div className="flex flex-col gap-3 w-full">
             <button
               onClick={handleStart}
-              className="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base transition active:scale-[0.98] shadow-lg shadow-emerald-500/25"
+              className="w-full py-4 rounded-2xl bg-lime-400 hover:bg-lime-300 text-[#070b08] font-bold text-base transition active:scale-[0.98] shadow-lg shadow-lime-400/25"
             >
               Praticar novamente
             </button>
             <button
               onClick={() => setShowShareResult(true)}
-              className="w-full py-4 rounded-2xl font-black text-base transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-4 rounded-2xl font-bold text-base transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg"
               style={{
-                background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
+                background: 'linear-gradient(135deg, #4ade80, #4ade80)',
                 color: '#ffffff',
-                boxShadow: '0 10px 30px -8px rgba(6,182,212,0.40)',
+                boxShadow: '0 10px 30px -8px rgba(74,222,128,0.40)',
               }}
             >
               📊 Compartilhar com amigo
             </button>
             <button
               onClick={() => setPhase("lobby")}
-              className="w-full py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition active:scale-[0.98]"
+              className="w-full py-4 rounded-2xl bg-[#131d15] hover:bg-slate-700 text-slate-300 font-bold text-base transition active:scale-[0.98]"
             >
               Mudar dificuldade
             </button>
@@ -657,7 +677,7 @@ export default function ChapterPage({
   const diffCfg = DIFFICULTY_CONFIG[q.difficulty?.toLowerCase()] ?? { label: q.difficulty, cls: "bg-slate-700 text-slate-300 border-slate-600" };
 
   return (
-    <div className={`fixed inset-0 bg-[#020617] flex flex-col select-none ${shakeWrong ? "animate-shake" : ""}`}>
+    <div className={`fixed inset-0 bg-[#070b08] flex flex-col select-none ${shakeWrong ? "animate-shake" : ""}`}>
       <style>{`
         @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
         .animate-shake{animation:shake 0.4s ease-in-out;}
@@ -674,16 +694,16 @@ export default function ChapterPage({
       <div className="shrink-0 flex items-center gap-3 px-4 pt-4 pb-3">
         <button
           onClick={() => setPhase("lobby")}
-          className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition"
+          className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-300 hover:bg-[#131d15] transition"
           aria-label="Fechar"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
             <path d="M3.22 3.22a.75.75 0 011.06 0L8 6.94l3.72-3.72a.75.75 0 111.06 1.06L9.06 8l3.72 3.72a.75.75 0 11-1.06 1.06L8 9.06l-3.72 3.72a.75.75 0 01-1.06-1.06L6.94 8 3.22 4.28a.75.75 0 010-1.06z"/>
           </svg>
         </button>
-        <div className="flex-1 relative h-3.5 bg-slate-800 rounded-full overflow-hidden">
+        <div className="flex-1 relative h-3.5 bg-[#131d15] rounded-full overflow-hidden">
           <div
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-700 ease-out"
+            className="absolute inset-y-0 left-0 bg-gradient-to-r from-lime-500 to-lime-300 rounded-full transition-all duration-700 ease-out"
             style={{ width: `${Math.max(1, progress * 100)}%` }}
           />
         </div>
@@ -718,7 +738,7 @@ export default function ChapterPage({
               )}
               <span
                 key={xp}
-                className="text-xs font-bold text-blue-400 bg-blue-500/10 border border-blue-500/25 px-2.5 py-0.5 rounded-full"
+                className="text-xs font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-2.5 py-0.5 rounded-full"
                 style={{ animation: xp > 0 ? 'xpBump 0.4s ease-out' : undefined }}
               >
                 ⚡ {xp} XP
@@ -742,12 +762,12 @@ export default function ChapterPage({
             <div>
               <button
                 onClick={() => setShowHint(h => !h)}
-                className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 text-sm font-semibold transition"
+                className="flex items-center gap-1.5 text-lime-300 hover:text-lime-200 text-sm font-semibold transition"
               >
-                <span>💡</span> {showHint ? "Ocultar dica" : "Ver dica"}
+                <Lightbulb className="h-4 w-4" aria-hidden="true" /> {showHint ? "Ocultar dica" : "Ver dica"}
               </button>
               {showHint && (
-                <p className="mt-2 text-yellow-300/80 text-sm bg-yellow-500/8 border border-yellow-500/20 rounded-xl px-4 py-3 leading-relaxed animate-slide-up">
+                <p className="mt-2 text-yellow-300/80 text-sm bg-amber-400/8 border border-amber-400/20 rounded-xl px-4 py-3 leading-relaxed animate-slide-up">
                   {q.hint}
                 </p>
               )}
@@ -770,14 +790,14 @@ export default function ChapterPage({
           {showStudyPanel && phase === "playing" && (
             <div className="relative rounded-2xl border border-white/8 overflow-hidden animate-slide-up">
               {/* top gradient accent line */}
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 via-emerald-500 to-cyan-400" />
-              <div className="bg-gradient-to-br from-slate-900/90 to-slate-900/40 p-4 space-y-3">
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-lime-400 via-lime-400 to-lime-300" />
+              <div className="bg-gradient-to-br from-[#0e1510]/90 to-[#0e1510]/40 p-4 space-y-3">
                 {q?.studyMaterial ? (
                   <>
                     {/* Summary */}
                     {q.studyMaterial.summary && (
-                      <div className="bg-blue-500/8 border border-blue-500/20 rounded-xl px-3 py-2.5">
-                        <p className="text-xs font-bold text-blue-400 uppercase tracking-widest mb-1">Conceito</p>
+                      <div className="bg-lime-400/8 border border-lime-400/20 rounded-xl px-3 py-2.5">
+                        <p className="text-xs font-bold text-lime-300 uppercase tracking-widest mb-1">Conceito</p>
                         <p className="text-slate-300 text-sm leading-relaxed">{q.studyMaterial.summary}</p>
                       </div>
                     )}
@@ -786,7 +806,7 @@ export default function ChapterPage({
                     {q.studyMaterial.topics?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {q.studyMaterial.topics.map((t: string, i: number) => (
-                          <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium">
+                          <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-lime-400/10 border border-lime-400/20 text-lime-300 font-medium">
                             {t}
                           </span>
                         ))}
@@ -795,8 +815,8 @@ export default function ChapterPage({
 
                     {/* Strategy */}
                     {q.studyMaterial.strategy && (
-                      <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-xl px-3 py-2.5">
-                        <p className="text-xs font-bold text-yellow-400 uppercase tracking-widest mb-1">Estratégia para a prova</p>
+                      <div className="bg-amber-400/8 border border-amber-400/20 rounded-xl px-3 py-2.5">
+                        <p className="text-xs font-bold text-amber-300 uppercase tracking-widest mb-1">Estratégia para a prova</p>
                         <p className="text-slate-300 text-sm leading-relaxed">{q.studyMaterial.strategy}</p>
                       </div>
                     )}
@@ -822,8 +842,8 @@ export default function ChapterPage({
                         <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Referências</p>
                         <div className="space-y-1.5">
                           {q.studyMaterial.references.map((ref: { title: string; type: string; author: string }, i: number) => (
-                            <div key={i} className="flex items-start gap-2 bg-slate-800/50 rounded-lg px-2.5 py-2">
-                              <span className="text-base shrink-0">{REF_ICONS[ref.type] ?? "📌"}</span>
+                            <div key={i} className="flex items-start gap-2 bg-[#131d15]/50 rounded-lg px-2.5 py-2">
+                              <>{(() => { const RefIcon = REF_ICONS[ref.type] ?? FileText; return <RefIcon className="h-4 w-4 shrink-0 text-[#9db09a]" aria-hidden="true" />; })()}</>
                               <div className="min-w-0">
                                 <p className="text-xs font-semibold text-slate-300 leading-snug">{ref.title}</p>
                                 <p className="text-xs text-slate-500">{ref.author} · <span className="capitalize">{ref.type}</span></p>
@@ -841,7 +861,7 @@ export default function ChapterPage({
                     <p className="text-slate-300 text-sm leading-relaxed">{tip.quickReview}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {tip.keyTopics.map((t: string, i: number) => (
-                        <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium">
+                        <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-lime-400/10 border border-lime-400/20 text-lime-300 font-medium">
                           {t}
                         </span>
                       ))}
@@ -863,13 +883,13 @@ export default function ChapterPage({
 
               let stateClass = "";
               if (isAnswered) {
-                if (isThisCorrect) stateClass = "bg-emerald-500/15 border-emerald-500 text-emerald-200 shadow-[0_0_20px_-4px_rgba(16,185,129,0.35)]";
+                if (isThisCorrect) stateClass = "bg-lime-400/15 border-lime-400 text-lime-100 shadow-[0_0_20px_-4px_rgba(184,230,46,0.35)]";
                 else if (isThisWrong) stateClass = "bg-red-500/15 border-red-500 text-red-300";
-                else stateClass = "bg-slate-800/40 border-slate-700/50 text-slate-600";
+                else stateClass = "bg-[#131d15]/40 border-slate-700/50 text-slate-600";
               } else if (isSelected) {
-                stateClass = "bg-blue-500/15 border-blue-400 text-white shadow-[0_0_20px_-4px_rgba(59,130,246,0.35)] scale-[1.01]";
+                stateClass = "bg-lime-400/15 border-lime-300 text-white shadow-[0_0_20px_-4px_rgba(59,130,246,0.35)] scale-[1.01]";
               } else {
-                stateClass = "bg-slate-800/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.99]";
+                stateClass = "bg-[#131d15]/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.99]";
               }
 
               return (
@@ -883,15 +903,15 @@ export default function ChapterPage({
                   style={{ animationDelay: `${idx * 45}ms` }}
                 >
                   {letter && (
-                    <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black transition-colors ${
-                      isAnswered ? isThisCorrect ? "bg-emerald-500 text-slate-950" : isThisWrong ? "bg-red-500 text-white" : "bg-slate-700 text-slate-500"
-                        : isSelected ? "bg-blue-500 text-white" : "bg-slate-700 text-slate-400"
+                    <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${
+                      isAnswered ? isThisCorrect ? "bg-lime-400 text-[#070b08]" : isThisWrong ? "bg-red-500 text-white" : "bg-slate-700 text-slate-500"
+                        : isSelected ? "bg-lime-400 text-white" : "bg-slate-700 text-slate-400"
                     }`}>
                       {letter}
                     </span>
                   )}
                   <span className="leading-snug">{opt}</span>
-                  {isAnswered && isThisCorrect && <span className="ml-auto text-emerald-400 text-lg">✓</span>}
+                  {isAnswered && isThisCorrect && <span className="ml-auto text-lime-300 text-lg">✓</span>}
                   {isAnswered && isThisWrong && <span className="ml-auto text-red-400 text-lg">✕</span>}
                 </button>
               );
@@ -907,10 +927,10 @@ export default function ChapterPage({
           <button
             onClick={handleConfirm}
             disabled={!selected}
-            className={`w-full py-4 rounded-2xl font-black text-base transition-all duration-150 ${
+            className={`w-full py-4 rounded-2xl font-bold text-base transition-all duration-150 ${
               selected
-                ? "bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 active:scale-[0.98] shadow-lg shadow-emerald-500/20"
-                : "bg-slate-800 text-slate-600 cursor-not-allowed"
+                ? "bg-lime-400 hover:bg-lime-300 active:bg-lime-500 text-[#070b08] active:scale-[0.98] shadow-lg shadow-lime-400/20"
+                : "bg-[#131d15] text-slate-600 cursor-not-allowed"
             }`}
           >
             Confirmar
@@ -918,23 +938,23 @@ export default function ChapterPage({
         )}
 
         {phase === "feedback" && (
-          <div className={`rounded-2xl border-2 p-4 animate-slide-up ${isCorrect ? "bg-emerald-950/70 border-emerald-500/50" : "bg-red-950/70 border-red-500/50"}`}>
+          <div className={`rounded-2xl border-2 p-4 animate-slide-up ${isCorrect ? "bg-emerald-950/70 border-lime-400/50" : "bg-red-950/70 border-red-500/50"}`}>
             <div className="flex items-start gap-3 mb-3">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${isCorrect ? "bg-emerald-500/20" : "bg-red-500/20"}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${isCorrect ? "bg-lime-400/20" : "bg-red-500/20"}`}>
                 {isCorrect ? "✅" : "❌"}
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`font-black text-base ${isCorrect ? "text-emerald-400" : "text-red-400"}`}>
+                <p className={`font-bold text-base ${isCorrect ? "text-lime-300" : "text-red-400"}`}>
                   {isCorrect ? (combo >= 3 ? `🔥 Combo ×${combo}!` : "Correto!") : "Resposta errada"}
                 </p>
                 {!isCorrect && (
                   <p className="text-slate-300 text-sm mt-0.5">
-                    Resposta: <span className="font-bold text-emerald-400">{q.correctAnswer}</span>
+                    Resposta: <span className="font-bold text-lime-300">{q.correctAnswer}</span>
                   </p>
                 )}
               </div>
               {isCorrect && (
-                <span className="text-blue-400 font-bold text-sm bg-blue-500/10 border border-blue-500/25 px-2.5 py-1 rounded-full shrink-0">
+                <span className="text-lime-300 font-bold text-sm bg-lime-400/10 border border-lime-400/25 px-2.5 py-1 rounded-full shrink-0">
                   +{20 + (combo >= 3 ? 10 : 0)} XP
                 </span>
               )}
@@ -944,8 +964,8 @@ export default function ChapterPage({
             )}
             <button
               onClick={handleNext}
-              className={`w-full py-3.5 rounded-xl font-black text-base transition active:scale-[0.98] ${
-                isCorrect ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-red-500 hover:bg-red-400 text-white"
+              className={`w-full py-3.5 rounded-xl font-bold text-base transition active:scale-[0.98] ${
+                isCorrect ? "bg-lime-400 hover:bg-lime-300 text-[#070b08]" : "bg-red-500 hover:bg-red-400 text-white"
               }`}
             >
               {current + 1 >= questions.length ? "Ver resultado" : "Continuar →"}
@@ -956,7 +976,7 @@ export default function ChapterPage({
 
       {showComboFlair && (
         <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
-          <span className="animate-combo-flair text-5xl font-black text-orange-400 drop-shadow-lg">
+          <span className="animate-combo-flair text-5xl font-bold text-orange-400 drop-shadow-lg">
             🔥 ×{combo}
           </span>
         </div>
@@ -977,21 +997,23 @@ export default function ChapterPage({
   );
 }
 
-function ResultStat({ label, value, color, icon }: {
+function ResultStat({ label, value, color, icon: Icon }: {
   label: string; value: string;
-  color: "emerald" | "yellow" | "red" | "blue" | "purple"; icon: string;
+  color: "emerald" | "yellow" | "red" | "blue" | "purple";
+  icon: typeof CheckCircle2;
 }) {
   const cfg = {
-    emerald: "text-emerald-400 bg-emerald-500/8 border-emerald-500/25",
-    yellow:  "text-yellow-400  bg-yellow-500/8  border-yellow-500/25",
+    emerald: "text-lime-300 bg-lime-400/8 border-lime-400/25",
+    yellow:  "text-amber-300  bg-amber-400/8  border-amber-400/25",
     red:     "text-red-400     bg-red-500/8     border-red-500/25",
-    blue:    "text-blue-400    bg-blue-500/8    border-blue-500/25",
+    blue:    "text-lime-300    bg-lime-400/8    border-lime-400/25",
     purple:  "text-purple-400  bg-purple-500/8  border-purple-500/25",
   };
   return (
     <div className={`rounded-2xl border p-4 ${cfg[color]}`}>
-      <p className="text-2xl font-black">{value}</p>
-      <p className="text-xs opacity-60 mt-0.5 uppercase tracking-wide font-semibold">{label}</p>
+      <Icon size={18} aria-hidden="true" className="mb-2" />
+      <p className="text-2xl font-bold">{value}</p>
+      <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide opacity-60">{label}</p>
     </div>
   );
 }

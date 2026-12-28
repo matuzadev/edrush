@@ -27,10 +27,10 @@ interface MissingTarget {
 }
 
 const STATUS_THEME: Record<string, { bg: string; color: string; border: string; label: string }> = {
-  draft:      { bg: 'rgba(245,158,11,0.10)',  color: '#fbbf24', border: 'rgba(245,158,11,0.30)', label: 'Rascunho' },
-  published:  { bg: 'rgba(16,185,129,0.10)',  color: '#34d399', border: 'rgba(16,185,129,0.30)', label: 'Publicado' },
+  draft:      { bg: 'rgba(245,158,11,0.10)',  color: '#e8c468', border: 'rgba(245,158,11,0.30)', label: 'Rascunho' },
+  published:  { bg: 'rgba(184,230,46,0.10)',  color: '#d4f26a', border: 'rgba(184,230,46,0.30)', label: 'Publicado' },
   failed:     { bg: 'rgba(239,68,68,0.10)',   color: '#f87171', border: 'rgba(239,68,68,0.30)',  label: 'Falhou' },
-  generating: { bg: 'rgba(59,130,246,0.10)',  color: '#60a5fa', border: 'rgba(59,130,246,0.30)', label: 'Gerando' },
+  generating: { bg: 'rgba(59,130,246,0.10)',  color: '#d4f26a', border: 'rgba(59,130,246,0.30)', label: 'Gerando' },
 };
 
 function formatDate(iso: string | null): string {
@@ -149,10 +149,10 @@ export function StudyMaterialsAdminClient({
         <button
           onClick={generateAll}
           disabled={batchRunning || isPending}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-black text-white transition disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white transition disabled:opacity-50"
           style={{
-            background: 'linear-gradient(135deg, #059669, #047857)',
-            boxShadow: '0 0 16px rgba(16,185,129,0.30)',
+            background: 'linear-gradient(135deg, #22c55e, #22c55e)',
+            boxShadow: '0 0 16px rgba(184,230,46,0.30)',
           }}
         >
           {batchRunning ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
@@ -175,7 +175,7 @@ export function StudyMaterialsAdminClient({
 
       {/* Lista de existentes */}
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3">
+        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">
           Materiais existentes ({initialMaterials.length})
         </h2>
         {initialMaterials.length === 0 ? (
@@ -208,7 +208,7 @@ export function StudyMaterialsAdminClient({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span
-                        className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md"
+                        className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md"
                         style={{
                           background: theme.bg,
                           color: theme.color,
@@ -269,10 +269,10 @@ export function StudyMaterialsAdminClient({
                       <button
                         onClick={() => publish(m.id)}
                         disabled={isBusy || isPending}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-black transition disabled:opacity-50 text-white"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition disabled:opacity-50 text-white"
                         style={{
-                          background: 'linear-gradient(135deg, #059669, #047857)',
-                          boxShadow: '0 0 12px rgba(16,185,129,0.25)',
+                          background: 'linear-gradient(135deg, #22c55e, #22c55e)',
+                          boxShadow: '0 0 12px rgba(184,230,46,0.25)',
                         }}
                       >
                         {isBusy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
@@ -287,7 +287,7 @@ export function StudyMaterialsAdminClient({
                         style={{
                           background: 'rgba(245,158,11,0.10)',
                           border: '1px solid rgba(245,158,11,0.30)',
-                          color: '#fbbf24',
+                          color: '#e8c468',
                         }}
                       >
                         {isBusy ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
@@ -305,7 +305,7 @@ export function StudyMaterialsAdminClient({
       {/* Pendentes (nunca foram gerados) */}
       {missing.length > 0 && (
         <section>
-          <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">
             Pendentes ({missing.length})
           </h2>
           <p className="text-xs text-slate-500 mb-3">
@@ -336,9 +336,9 @@ export function StudyMaterialsAdminClient({
                     disabled={isBusy || isPending}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition disabled:opacity-50"
                     style={{
-                      background: 'rgba(16,185,129,0.10)',
-                      border: '1px solid rgba(16,185,129,0.30)',
-                      color: '#6ee7b7',
+                      background: 'rgba(184,230,46,0.10)',
+                      border: '1px solid rgba(184,230,46,0.30)',
+                      color: '#d4f26a',
                     }}
                   >
                     {isBusy ? <Loader2 size={14} className="animate-spin" /> : <PlayCircle size={14} />}

@@ -58,11 +58,11 @@ const CATEGORY_LABELS: Record<string, { label: string; Icon: typeof Crown }> = {
 };
 
 const RARITY_TINT: Record<string, { color: string; bg: string; border: string }> = {
-  common:    { color: '#94a3b8', bg: 'rgba(100,116,139,0.10)', border: 'rgba(100,116,139,0.30)' },
-  rare:      { color: '#60a5fa', bg: 'rgba(59,130,246,0.10)',  border: 'rgba(59,130,246,0.30)' },
+  common:    { color: '#9db09a', bg: 'rgba(100,116,139,0.10)', border: 'rgba(100,116,139,0.30)' },
+  rare:      { color: '#d4f26a', bg: 'rgba(59,130,246,0.10)',  border: 'rgba(59,130,246,0.30)' },
   epic:      { color: '#c084fc', bg: 'rgba(168,85,247,0.10)',  border: 'rgba(168,85,247,0.40)' },
-  legendary: { color: '#fbbf24', bg: 'rgba(245,158,11,0.10)',  border: 'rgba(245,158,11,0.50)' },
-  mythic:    { color: '#fb7185', bg: 'rgba(244,63,94,0.12)',   border: 'rgba(244,63,94,0.55)' },
+  legendary: { color: '#e8c468', bg: 'rgba(245,158,11,0.10)',  border: 'rgba(245,158,11,0.50)' },
+  mythic:    { color: '#ff6b4a', bg: 'rgba(244,63,94,0.12)',   border: 'rgba(244,63,94,0.55)' },
 };
 
 function isEquipableCategory(c: string): boolean {
@@ -82,18 +82,18 @@ const TX_STYLES: Record<string, TxStyle> = {
   earn_question: {
     Icon: BookOpen,
     label: 'Questão',
-    color: '#34d399',
-    bg: 'rgba(16,185,129,0.14)',
-    border: 'rgba(16,185,129,0.40)',
-    accent: 'linear-gradient(180deg, #10b981, #047857)',
+    color: '#d4f26a',
+    bg: 'rgba(184,230,46,0.14)',
+    border: 'rgba(184,230,46,0.40)',
+    accent: 'linear-gradient(180deg, #b8e62e, #22c55e)',
   },
   earn_chapter: {
     Icon: Sparkles,
     label: 'Capítulo',
     color: '#22d3ee',
-    bg: 'rgba(6,182,212,0.14)',
-    border: 'rgba(6,182,212,0.40)',
-    accent: 'linear-gradient(180deg, #06b6d4, #0e7490)',
+    bg: 'rgba(74,222,128,0.14)',
+    border: 'rgba(74,222,128,0.40)',
+    accent: 'linear-gradient(180deg, #4ade80, #0e7490)',
   },
   earn_streak: {
     Icon: Flame,
@@ -101,7 +101,7 @@ const TX_STYLES: Record<string, TxStyle> = {
     color: '#fb923c',
     bg: 'rgba(249,115,22,0.14)',
     border: 'rgba(249,115,22,0.40)',
-    accent: 'linear-gradient(180deg, #f97316, #c2410c)',
+    accent: 'linear-gradient(180deg, #ff6b4a, #c2410c)',
   },
   spend_store: {
     Icon: ShoppingBag,
@@ -116,10 +116,10 @@ const TX_STYLES: Record<string, TxStyle> = {
 const TX_FALLBACK: TxStyle = {
   Icon: Gem,
   label: 'Outra',
-  color: '#94a3b8',
+  color: '#9db09a',
   bg: 'rgba(100,116,139,0.14)',
   border: 'rgba(100,116,139,0.40)',
-  accent: 'linear-gradient(180deg, #64748b, #334155)',
+  accent: 'linear-gradient(180deg, #9db09a, #334155)',
 };
 
 function relativeTime(iso: string): string {
@@ -267,7 +267,7 @@ export default function InventarioPage() {
   if (authLoading || !user) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-lime-400/30 border-t-lime-400 rounded-full animate-spin" />
       </div>
     );
   }
@@ -281,9 +281,9 @@ export default function InventarioPage() {
             <ChevronLeft className="w-5 h-5" />
           </Link>
           <Link href="/dashboard" className="hidden sm:inline-flex items-center gap-2 text-xl font-bold tracking-tight no-underline">
-            <Zap className="fill-emerald-500 text-emerald-500" size={20} aria-hidden="true" />
+            <Zap className="fill-lime-400 text-lime-400" size={20} aria-hidden="true" />
             <span className="text-white">
-              Ed<span className="text-emerald-500">Rush</span>
+              Ed<span className="text-lime-400">Rush</span>
             </span>
           </Link>
           <span className="hidden sm:inline text-slate-600">·</span>
@@ -291,8 +291,8 @@ export default function InventarioPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg glass-card">
-            <Gem size={14} className="text-emerald-500" />
-            <span className="text-sm font-bold text-emerald-500 tabular-nums">{balance.toLocaleString('pt-BR')}</span>
+            <Gem size={14} className="text-lime-400" />
+            <span className="text-sm font-bold text-lime-400 tabular-nums">{balance.toLocaleString('pt-BR')}</span>
           </div>
           <NotificationBell />
           <UserMenu onLogout={() => { router.push('/auth/login'); }} />
@@ -302,7 +302,7 @@ export default function InventarioPage() {
       <main className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
         {/* Header */}
         <div className="mb-10 animate-fade-in-up">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-emerald-500 sm:text-sm">Gerencie seus itens colecionáveis</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-lime-400 sm:text-sm">Gerencie seus itens colecionáveis</p>
           <h1 className="mb-3 text-4xl font-extrabold tracking-tight text-gradient sm:text-5xl">Meu Inventário</h1>
           <p className="max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
             Equipe seus itens favoritos para personalizar seu perfil público.
@@ -321,19 +321,19 @@ export default function InventarioPage() {
           <div
             className="mb-6 px-4 py-3 rounded-2xl flex items-center gap-3 flex-wrap glass-card"
             style={{
-              background: 'linear-gradient(135deg, rgba(16,185,129,0.15), rgba(15,23,42,0.6))',
-              border: '1px solid rgba(16,185,129,0.40)',
-              boxShadow: '0 0 24px rgba(16,185,129,0.20)',
+              background: 'linear-gradient(135deg, rgba(184,230,46,0.15), rgba(15,23,42,0.6))',
+              border: '1px solid rgba(184,230,46,0.40)',
+              boxShadow: '0 0 24px rgba(184,230,46,0.20)',
             }}
           >
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'rgba(16,185,129,0.25)', border: '1px solid rgba(16,185,129,0.50)' }}
+              style={{ background: 'rgba(184,230,46,0.25)', border: '1px solid rgba(184,230,46,0.50)' }}
             >
-              <Zap className="w-5 h-5 text-emerald-300" />
+              <Zap className="w-5 h-5 text-lime-200" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs uppercase font-black text-emerald-300 tracking-widest">Buff de EXP ativo</p>
+              <p className="text-xs uppercase font-bold text-lime-200 tracking-widest">Buff de EXP ativo</p>
               <p className="text-sm font-bold text-white">
                 Multiplicador {expBuff.multiplier}x · expira em {buffRemaining}
               </p>
@@ -344,7 +344,7 @@ export default function InventarioPage() {
         {/* Loading / error */}
         {loading ? (
           <div className="flex items-center justify-center py-32">
-            <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+            <div className="w-12 h-12 border-4 border-lime-400/30 border-t-lime-400 rounded-full animate-spin" />
           </div>
         ) : error ? (
           <div className="text-center py-32 text-slate-400">{error}</div>
@@ -355,7 +355,7 @@ export default function InventarioPage() {
             <p className="text-sm text-slate-500 mt-1">Visite a loja para adquirir seus primeiros itens.</p>
             <Link
               href="/dashboard/loja"
-              className="inline-block mt-5 px-6 py-2 rounded-xl text-sm font-black text-slate-950 btn-gradient"
+              className="inline-block mt-5 px-6 py-2 rounded-xl text-sm font-bold text-[#070b08] btn-gradient"
             >
               Visitar loja
             </Link>
@@ -374,8 +374,8 @@ export default function InventarioPage() {
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                          <Icon size={14} className="text-emerald-400" />
+                        <div className="w-8 h-8 rounded-lg bg-lime-400/10 flex items-center justify-center">
+                          <Icon size={14} className="text-lime-300" />
                         </div>
                         <h3 className="font-bold text-white text-sm">{cfg?.label ?? category}</h3>
                         <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
@@ -410,7 +410,7 @@ export default function InventarioPage() {
                             className="relative overflow-hidden rounded-2xl flex flex-col text-left transition-all hover-lift"
                             style={{
                               background: `linear-gradient(180deg, ${tint.bg}, rgba(15,23,42,0.85))`,
-                              border: `1px solid ${isSelected ? 'var(--emerald-500)' : tint.border}`,
+                              border: `1px solid ${isSelected ? 'var(--lime-400)' : tint.border}`,
                               boxShadow: isSelected
                                 ? 'var(--glow-emerald)'
                                 : `0 4px 12px -4px ${tint.color}33`,
@@ -421,9 +421,9 @@ export default function InventarioPage() {
                               <StoreItemPreview item={item} size={80} />
                               {isSelected && (
                                 <span
-                                  className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center bg-emerald-500"
+                                  className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center bg-lime-400"
                                 >
-                                  <Check size={12} className="text-slate-950" strokeWidth={3} />
+                                  <Check size={12} className="text-[#070b08]" strokeWidth={3} />
                                 </span>
                               )}
                             </div>
@@ -432,7 +432,7 @@ export default function InventarioPage() {
                               {item.category === 'exp_buff' ? (
                                 <p className="text-[10px] text-slate-500 mt-0.5">Consumível</p>
                               ) : (
-                                <p className="text-[10px] mt-0.5" style={{ color: isSelected ? '#34d399' : '#64748b' }}>
+                                <p className="text-[10px] mt-0.5" style={{ color: isSelected ? '#d4f26a' : '#9db09a' }}>
                                   {isSelected ? 'Selecionado' : isEquipable ? 'Toque para equipar' : 'Já aplicado'}
                                 </p>
                               )}
@@ -454,8 +454,8 @@ export default function InventarioPage() {
                 className="flex items-center justify-between gap-3 p-4 rounded-2xl flex-wrap glass-card"
                 style={{
                   background: 'linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(15,23,42,0.88) 100%)',
-                  border: '1px solid rgba(16,185,129,0.30)',
-                  boxShadow: '0 12px 32px -8px rgba(16,185,129,0.20)',
+                  border: '1px solid rgba(184,230,46,0.30)',
+                  boxShadow: '0 12px 32px -8px rgba(184,230,46,0.20)',
                 }}
               >
                 <div className="text-sm">
@@ -466,7 +466,7 @@ export default function InventarioPage() {
                   {saveMessage && (
                     <span
                       className="text-xs font-bold"
-                      style={{ color: saveMessage.ok ? '#34d399' : '#fb7185' }}
+                      style={{ color: saveMessage.ok ? '#d4f26a' : '#ff6b4a' }}
                     >
                       {saveMessage.text}
                     </span>
@@ -474,7 +474,7 @@ export default function InventarioPage() {
                   <button
                     onClick={saveLoadout}
                     disabled={saving}
-                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-black text-slate-950 transition disabled:opacity-60 btn-gradient"
+                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-[#070b08] transition disabled:opacity-60 btn-gradient"
                   >
                     {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     Salvar vitrine
@@ -521,7 +521,7 @@ export default function InventarioPage() {
                     <Clock size={16} className="text-fuchsia-300" />
                   </div>
                   <div>
-                    <h3 className="font-black text-white text-base leading-none">
+                    <h3 className="font-bold text-white text-base leading-none">
                       Últimas transações
                     </h3>
                     <p className="text-[11px] text-slate-500 mt-1">
@@ -534,12 +534,12 @@ export default function InventarioPage() {
                   <div
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
                     style={{
-                      background: 'rgba(16,185,129,0.10)',
-                      border: '1px solid rgba(16,185,129,0.30)',
+                      background: 'rgba(184,230,46,0.10)',
+                      border: '1px solid rgba(184,230,46,0.30)',
                     }}
                   >
-                    <ArrowUpRight size={12} className="text-emerald-400" />
-                    <span className="text-[11px] font-black tabular-nums text-emerald-300">
+                    <ArrowUpRight size={12} className="text-lime-300" />
+                    <span className="text-[11px] font-bold tabular-nums text-lime-200">
                       +{totalIn.toLocaleString('pt-BR')}
                     </span>
                   </div>
@@ -551,7 +551,7 @@ export default function InventarioPage() {
                     }}
                   >
                     <ArrowDownRight size={12} className="text-rose-400" />
-                    <span className="text-[11px] font-black tabular-nums text-rose-300">
+                    <span className="text-[11px] font-bold tabular-nums text-rose-300">
                       −{totalOut.toLocaleString('pt-BR')}
                     </span>
                   </div>
@@ -602,7 +602,7 @@ export default function InventarioPage() {
                             {tx.reason}
                           </p>
                           <span
-                            className="text-[9px] uppercase tracking-widest font-black px-1.5 py-0.5 rounded shrink-0"
+                            className="text-[9px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded shrink-0"
                             style={{
                               background: style.bg,
                               color: style.color,
@@ -624,8 +624,8 @@ export default function InventarioPage() {
 
                       <div className="shrink-0 text-right">
                         <span
-                          className="inline-flex items-center gap-1 text-base font-black tabular-nums leading-none"
-                          style={{ color: isPositive ? '#34d399' : '#fb7185' }}
+                          className="inline-flex items-center gap-1 text-base font-bold tabular-nums leading-none"
+                          style={{ color: isPositive ? '#d4f26a' : '#ff6b4a' }}
                         >
                           {isPositive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
                           {isPositive ? '+' : '−'}

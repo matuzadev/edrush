@@ -102,11 +102,11 @@ export default async function MateriaisPage() {
               <ChevronLeft className="w-5 h-5" />
             </Link>
             <Link href="/dashboard" className="text-xl font-bold tracking-tight no-underline shrink-0">
-              Ed<span className="text-emerald-500">Rush</span>
+              Ed<span className="text-lime-400">Rush</span>
             </Link>
             <span className="hidden sm:inline text-slate-600" aria-hidden>·</span>
             <span className="hidden sm:inline-flex text-sm font-medium text-slate-500 truncate items-center gap-1.5">
-              <BookOpen size={14} className="text-emerald-500" />
+              <BookOpen size={14} className="text-lime-400" />
               Materiais de estudo
             </span>
           </div>
@@ -115,11 +115,11 @@ export default async function MateriaisPage() {
 
       <main className="mx-auto max-w-6xl px-5 sm:px-8 py-8 sm:py-10">
         <header className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">
             Materiais completos por disciplina
           </h1>
           <p className="text-sm text-slate-400 mt-2 max-w-2xl">
-            PDFs detalhados focados em <span className="text-emerald-400 font-semibold">{concurso?.titulo ?? concursoSlug}</span>.
+            PDFs detalhados focados em <span className="text-lime-300 font-semibold">{concurso?.titulo ?? concursoSlug}</span>.
             Baixe e estude no seu ritmo — depois treine no Active Recall.
           </p>
         </header>
@@ -180,11 +180,11 @@ function MaterialCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-2">
             <span
-              className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-md"
+              className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md"
               style={{
-                background: 'rgba(16,185,129,0.15)',
-                color: '#6ee7b7',
-                border: '1px solid rgba(16,185,129,0.30)',
+                background: 'rgba(184,230,46,0.15)',
+                color: '#d4f26a',
+                border: '1px solid rgba(184,230,46,0.30)',
               }}
             >
               Material PDF
@@ -195,16 +195,16 @@ function MaterialCard({
               </span>
             )}
           </div>
-          <h3 className="text-xl font-black text-white leading-tight">{disciplina}</h3>
+          <h3 className="text-xl font-bold text-white leading-tight">{disciplina}</h3>
         </div>
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
           style={{
-            background: 'rgba(16,185,129,0.10)',
-            border: '1px solid rgba(16,185,129,0.30)',
+            background: 'rgba(184,230,46,0.10)',
+            border: '1px solid rgba(184,230,46,0.30)',
           }}
         >
-          <FileText size={20} className="text-emerald-400" />
+          <FileText size={20} className="text-lime-300" />
         </div>
       </div>
 
@@ -224,8 +224,8 @@ function MaterialCard({
         href={`/api/study-materials/${concursoSlug}/${encoded}/download`}
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white transition"
         style={{
-          background: 'linear-gradient(135deg, #059669, #047857)',
-          boxShadow: '0 0 16px rgba(16,185,129,0.30)',
+          background: 'linear-gradient(135deg, #22c55e, #22c55e)',
+          boxShadow: '0 0 16px rgba(184,230,46,0.30)',
         }}
       >
         <Download size={16} />
@@ -246,10 +246,10 @@ function PendingCard({ disciplina }: { disciplina: string }) {
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0 flex-1">
-          <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-md mb-2 inline-block"
+          <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md mb-2 inline-block"
                 style={{
                   background: 'rgba(100,116,139,0.10)',
-                  color: '#94a3b8',
+                  color: '#9db09a',
                   border: '1px solid rgba(100,116,139,0.20)',
                 }}
           >
@@ -286,13 +286,13 @@ function EmptyState() {
       <div
         className="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
         style={{
-          background: 'rgba(16,185,129,0.10)',
-          border: '1px solid rgba(16,185,129,0.30)',
+          background: 'rgba(184,230,46,0.10)',
+          border: '1px solid rgba(184,230,46,0.30)',
         }}
       >
-        <FileText size={28} className="text-emerald-400" />
+        <FileText size={28} className="text-lime-300" />
       </div>
-      <p className="text-base font-black text-white">
+      <p className="text-base font-bold text-white">
         Nenhum material publicado ainda para este concurso.
       </p>
       <p className="text-sm text-slate-500 mt-1">

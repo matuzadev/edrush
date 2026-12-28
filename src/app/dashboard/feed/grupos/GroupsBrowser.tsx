@@ -93,15 +93,15 @@ export function GroupsBrowser({
   const filteredGroups = useMemo(() => groups, [groups]);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200">
+    <div className="min-h-screen bg-[#070b08] text-slate-200">
       <main className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5">
+            <p className="text-xs font-bold text-lime-300 uppercase tracking-widest mb-1.5">
               Comunidade
             </p>
-            <h1 className="text-3xl sm:text-4xl font-black text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
               Grupos de Estudo
             </h1>
             <p className="text-sm text-slate-400 mt-2 max-w-xl">
@@ -112,16 +112,16 @@ export function GroupsBrowser({
           <button
             onClick={() => setModalOpen(true)}
             disabled={!currentUserId}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-black text-slate-950 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-[#070b08] transition-all disabled:opacity-50"
             style={{
-              background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-              boxShadow: '0 0 20px rgba(16,185,129,0.3)',
+              background: 'linear-gradient(135deg, #b8e62e, #4ade80)',
+              boxShadow: '0 0 20px rgba(184,230,46,0.3)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.boxShadow = '0 0 28px rgba(16,185,129,0.5)';
+              e.currentTarget.style.boxShadow = '0 0 28px rgba(184,230,46,0.5)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.boxShadow = '0 0 20px rgba(16,185,129,0.3)';
+              e.currentTarget.style.boxShadow = '0 0 20px rgba(184,230,46,0.3)';
             }}
           >
             <Plus className="w-4 h-4" strokeWidth={3} />
@@ -150,12 +150,12 @@ export function GroupsBrowser({
                 style={{
                   background:
                     tab === key
-                      ? 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(6,182,212,0.15))'
+                      ? 'linear-gradient(135deg, rgba(184,230,46,0.2), rgba(74,222,128,0.15))'
                       : 'transparent',
-                  color: tab === key ? '#34d399' : '#94a3b8',
+                  color: tab === key ? '#d4f26a' : '#9db09a',
                   border:
                     tab === key
-                      ? '1px solid rgba(16,185,129,0.3)'
+                      ? '1px solid rgba(184,230,46,0.3)'
                       : '1px solid transparent',
                 }}
               >
@@ -177,8 +177,8 @@ export function GroupsBrowser({
                 border: '1px solid rgba(255,255,255,0.06)',
               }}
               onFocus={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(16,185,129,0.4)';
-                e.currentTarget.style.boxShadow = '0 0 0 2px rgba(16,185,129,0.12)';
+                e.currentTarget.style.borderColor = 'rgba(184,230,46,0.4)';
+                e.currentTarget.style.boxShadow = '0 0 0 2px rgba(184,230,46,0.12)';
               }}
               onBlur={(e) => {
                 e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)';
@@ -205,7 +205,7 @@ export function GroupsBrowser({
         {/* Loading */}
         {loading && (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+            <Loader2 className="w-6 h-6 text-lime-300 animate-spin" />
           </div>
         )}
 
@@ -273,7 +273,7 @@ function GroupCard({ group }: { group: GroupListItem }) {
       <div className="flex items-start gap-3">
         {/* Ícone colorido */}
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-slate-950 font-black text-sm"
+          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-[#070b08] font-bold text-sm"
           style={{
             background: accent.gradient,
             boxShadow: `0 0 16px ${accent.glow}`,
@@ -296,7 +296,7 @@ function GroupCard({ group }: { group: GroupListItem }) {
                 Privado
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-emerald-300">
+              <span className="inline-flex items-center gap-1 text-lime-200">
                 <Globe className="w-3 h-3" />
                 Público
               </span>
@@ -308,9 +308,9 @@ function GroupCard({ group }: { group: GroupListItem }) {
           <span
             className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md shrink-0"
             style={{
-              background: 'rgba(16,185,129,0.12)',
-              border: '1px solid rgba(16,185,129,0.3)',
-              color: '#34d399',
+              background: 'rgba(184,230,46,0.12)',
+              border: '1px solid rgba(184,230,46,0.3)',
+              color: '#d4f26a',
             }}
           >
             {group.myRole === 'owner' ? 'Dono' : 'Membro'}
@@ -378,35 +378,35 @@ function EmptyState({
       className="flex flex-col items-center text-center py-16 px-6 rounded-3xl"
       style={{
         background:
-          'linear-gradient(135deg, rgba(16,185,129,0.05) 0%, rgba(6,182,212,0.03) 100%)',
-        border: '1px dashed rgba(16,185,129,0.25)',
+          'linear-gradient(135deg, rgba(184,230,46,0.05) 0%, rgba(74,222,128,0.03) 100%)',
+        border: '1px dashed rgba(184,230,46,0.25)',
       }}
     >
       <div
         className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
         style={{
-          background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-          boxShadow: '0 0 24px rgba(16,185,129,0.4)',
+          background: 'linear-gradient(135deg, #b8e62e, #4ade80)',
+          boxShadow: '0 0 24px rgba(184,230,46,0.4)',
         }}
       >
-        <Sparkles className="w-8 h-8 text-slate-950" strokeWidth={2.5} />
+        <Sparkles className="w-8 h-8 text-[#070b08]" strokeWidth={2.5} />
       </div>
-      <h2 className="text-xl font-black text-white mb-2">{message}</h2>
+      <h2 className="text-xl font-bold text-white mb-2">{message}</h2>
       <p className="text-sm text-slate-400 max-w-md leading-relaxed mb-6">
         {subtitle}
       </p>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-black text-slate-950 transition-all"
+        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-[#070b08] transition-all"
         style={{
-          background: 'linear-gradient(135deg, #10b981, #06b6d4)',
-          boxShadow: '0 0 20px rgba(16,185,129,0.3)',
+          background: 'linear-gradient(135deg, #b8e62e, #4ade80)',
+          boxShadow: '0 0 20px rgba(184,230,46,0.3)',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.boxShadow = '0 0 28px rgba(16,185,129,0.5)';
+          e.currentTarget.style.boxShadow = '0 0 28px rgba(184,230,46,0.5)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.boxShadow = '0 0 20px rgba(16,185,129,0.3)';
+          e.currentTarget.style.boxShadow = '0 0 20px rgba(184,230,46,0.3)';
         }}
       >
         <Plus className="w-4 h-4" strokeWidth={3} />
